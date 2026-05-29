@@ -102,24 +102,28 @@ const updatePropertyController = async (req, res) => {
 };
 
 const getAllBookingsController = async (req, res) => {
-  const { userId } = req.body;
+
   try {
-    const getAllBookings = await bookingSchema.find();
-    const updatedBookings = getAllBookings.filter(
-      (booking) => booking.ownerID.toString() === userId
-    );
+
+    const allBookings = await bookingSchema.find();
+
+    console.log(allBookings);
+
     return res.status(200).send({
       success: true,
-      data: updatedBookings,
+      data: allBookings,
     });
+
   } catch (error) {
+
     console.error(error);
-    return res
-      .status(500)
-      .send({ message: "Internal server error", success: false });
+
+    return res.status(500).send({
+      message: "Internal server error",
+      success: false
+    });
   }
 };
-
 //////////handle bookings status//////////////
 const handleAllBookingstatusController = async (req, res) => {
   const { bookingId, propertyId, status } = req.body;

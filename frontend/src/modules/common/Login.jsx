@@ -35,23 +35,27 @@ const Login = () => {
       axios.post('http://localhost:8001/api/user/login', data)
         .then((res) => {
           if (res.data.success) {
-            message.success(res.data.message);
-
+            console.log("USER DATA:", res.data.user);
             localStorage.setItem("token", res.data.token);
             localStorage.setItem("user", JSON.stringify(res.data.user));
             const isLoggedIn = JSON.parse(localStorage.getItem("user"));
 
             switch (isLoggedIn.type) {
               case "Admin":
+                message.success("Login Successful");
                 navigate("/adminhome");
                 break;
+
               case "Renter":
+                message.success("Login Successful");
                 navigate("/renterhome");
                 break;
+
               case "Owner":
-                if (isLoggedIn.granted === 'ungranted') {
-                  message.error('Your account is not yet confirmed by the admin');
+                if (isLoggedIn.granted === "ungranted") {
+                  message.error("Your account is not yet confirmed by the admin");
                 } else {
+                  message.success("Login Successful");
                   navigate("/ownerhome");
                 }
                 break;
@@ -145,7 +149,7 @@ const Login = () => {
                 variant="contained"
                 style={{ width: '200px' }}
               >
-                Sign Up
+                Sign In
               </Button>
             </Box>
             <Grid container>

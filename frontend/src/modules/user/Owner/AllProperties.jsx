@@ -90,6 +90,7 @@ const AllProperties = () => {
          if (res.data.success) {
             message.success(res.data.message)
             handleClose();
+            getAllProperty();
          }
       } catch (error) {
          console.log(error);
@@ -208,7 +209,7 @@ const AllProperties = () => {
                                           <Form.Control
                                              type="file"
                                              placeholder="image"
-                                             required
+
                                              accept='image/*'
                                              name='image'
                                              onChange={handleImageChange}

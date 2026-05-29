@@ -47,6 +47,7 @@ const registerController = async (req, res) => {
 const loginController = async (req, res) => {
   try {
     const user = await userSchema.findOne({ email: req.body.email });
+    
     if (!user) {
       return res
         .status(200)
@@ -58,10 +59,11 @@ const loginController = async (req, res) => {
         .status(200)
         .send({ message: "Invalid email or password", success: false });
     }
-    const token = jwt.sign({ id: user._id }, process.env.JWT_KEY, {
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
       expiresIn: "1d",
     });
     user.password = undefined;
+    
     return res.status(200).send({
       message: "Login success successfully",
       success: true,
@@ -156,10 +158,21 @@ const bookingHandleController = async (req, res) => {
   const { userDetails, status, userId, ownerId } = req.body;
 
   try {
+    const alreadyBooked = await bookingSchema.findOne({
+      propertyId: propertyid,
+      userID: userId
+    });
+
+    if (alreadyBooked) {
+      return res.status(200).send({
+        success: false,
+        message: "Property already booked"
+      });
+    }
     const booking = new bookingSchema({
       propertyId: propertyid,
       userID: userId,
-      ownerID: ownerId,
+      ownerId: ownerId,
       userName: userDetails.fullName,
       phone: userDetails.phone,
       bookingStatus: status,
@@ -197,6 +210,26 @@ const getAllBookingsController = async (req, res) => {
       .send({ message: "Internal server error", success: false });
   }
 };
+//for single property//
+const propertyModel = require('../schemas/propertyModel');
+
+const getSingleProperty = async (req, res) => {
+  try {
+    const property = await propertyModel.findById(req.params.id);
+
+    res.status(200).send({
+      success: true,
+      data: property,
+    });
+  } catch (error) {
+    console.log(error);
+
+    res.status(500).send({
+      success: false,
+      message: 'Error getting property',
+    });
+  }
+};
 module.exports = {
   registerController,
   loginController,
@@ -205,4 +238,5 @@ module.exports = {
   getAllPropertiesController,
   bookingHandleController,
   getAllBookingsController,
+  getSingleProperty,
 };

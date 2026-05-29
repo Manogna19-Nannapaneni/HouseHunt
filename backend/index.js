@@ -9,7 +9,7 @@ const app = express();
 
 //////dotenv config/////////////////////
 dotenv.config();
-
+console.log(process.env.JWT_SECRET);
 //////connection to DB/////////////////
 connectionofDb();
 
@@ -20,7 +20,7 @@ const PORT = process.env.PORT || 8001;
 app.use(express.json());
 app.use(cors({
   origin: 'http://localhost:3000',
-  methods: ['GET', 'POST']
+  methods: ['GET', 'POST', 'PATCH', 'DELETE']
 }));
 
 

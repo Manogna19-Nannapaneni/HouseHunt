@@ -8,8 +8,9 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
-
+import { useNavigate } from 'react-router-dom';
 const AllProperty = () => {
+   const navigate = useNavigate();
    const [allProperties, setAllProperties] = useState([]);
 
    const getAllProperty = async () => {

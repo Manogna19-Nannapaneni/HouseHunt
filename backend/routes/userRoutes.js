@@ -9,6 +9,7 @@ const {
   getAllPropertiesController,
   bookingHandleController,
   getAllBookingsController,
+  getSingleProperty
 } = require("../controllers/userController");
 
 const router = express.Router();
@@ -27,5 +28,7 @@ router.post("/getuserdata", authMiddleware, authController);
 router.post("/bookinghandle/:propertyid", authMiddleware, bookingHandleController);
 
 router.get('/getallbookings', authMiddleware, getAllBookingsController)
+
+router.get('/get-property/:id', getSingleProperty);
 
 module.exports = router;

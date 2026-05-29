@@ -1,3 +1,4 @@
+import Favorites from "./modules/user/renter/Favorites";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 
 import "./App.css";
@@ -9,7 +10,7 @@ import { createContext, useEffect, useState } from "react";
 import AdminHome from "./modules/admin/AdminHome";
 import OwnerHome from "./modules/user/Owner/OwnerHome";
 import RenterHome from "./modules/user/renter/RenterHome";
-
+import PropertyDetails from './modules/user/renter/PropertyDetails';
 export const UserContext = createContext();
 
 function App() {
@@ -48,11 +49,13 @@ function App() {
                   <Route path="/adminhome" element={<AdminHome />} />
                   <Route path="/ownerhome" element={<OwnerHome />} />
                   <Route path="/renterhome" element={<RenterHome />} />
+                  <Route path="/favorites" element={<Favorites />} />
 
                 </>
               ) : (
                 <Route path="/login" element={<Login />} />
               )}
+              <Route path="/property/:id" element={<PropertyDetails />} />
             </Routes>
           </div>
           <footer className="bg-light text-center text-lg-start">

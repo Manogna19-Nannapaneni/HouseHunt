@@ -75,7 +75,17 @@ const RenterHome = () => {
             </Nav>
             <Nav>
               <h5 className='mx-3'>Hi {user.userData.name}</h5>
-              <Link onClick={handleLogOut} to={'/'}>Log Out</Link>
+
+              <Link
+                to="/favorites"
+                style={{ marginRight: "20px" }}
+              >
+                My Favorites
+              </Link>
+
+              <Link onClick={handleLogOut} to={'/'}>
+                Log Out
+              </Link>
             </Nav>
           </Navbar.Collapse>
         </Container>

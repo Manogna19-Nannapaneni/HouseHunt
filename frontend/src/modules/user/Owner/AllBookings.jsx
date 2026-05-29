@@ -15,9 +15,15 @@ const AllProperty = () => {
 
    const getAllProperty = async () => {
       try {
-         const response = await axios.get('http://localhost:8001/api/owner/getallbookings', {
-            headers: { 'Authorization': `Bearer ${localStorage.getItem("token")}` }
-         });
+         const response = await axios.get(
+            'http://localhost:8001/api/owner/getallbookings',
+
+            {
+               headers: {
+                  Authorization: `Bearer ${localStorage.getItem("token")}`
+               }
+            }
+         );
          if (response.data.success) {
             setAllBookings(response.data.data);
          } else {
@@ -75,7 +81,19 @@ const AllProperty = () => {
                         <TableCell align="center">{booking.propertyId}</TableCell>
                         <TableCell align="center">{booking.userName}</TableCell>
                         <TableCell align="center">{booking.phone}</TableCell>
-                        <TableCell align="center">{booking.bookingStatus}</TableCell>
+                        <TableCell align="center">
+                           <span
+                              style={{
+                                 color:
+                                    booking.bookingStatus === "booked"
+                                       ? "green"
+                                       : "orange",
+                                 fontWeight: "bold"
+                              }}
+                           >
+                              {booking.bookingStatus}
+                           </span>
+                        </TableCell>
                         <TableCell align="center">
                            {
                               booking?.bookingStatus === "pending" ? <Button onClick={() => handleStatus(booking._id, booking.propertyId, 'booked')} variant='outline-success'>Change</Button> : <Button onClick={() => handleStatus(booking._id, booking.propertyId, 'pending')} variant='outline-danger'>Change</Button>
