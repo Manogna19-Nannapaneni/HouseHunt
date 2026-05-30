@@ -17,8 +17,7 @@ const Login = () => {
   const [data, setData] = useState({
     name: "",
     email: "",
-    password: "",
-    type: ""
+    password: ""
   })
 
   const handleChange = (e) => {
@@ -40,28 +39,17 @@ const Login = () => {
             localStorage.setItem("user", JSON.stringify(res.data.user));
             const isLoggedIn = JSON.parse(localStorage.getItem("user"));
 
-            switch (isLoggedIn.type) {
-              case "Admin":
-                message.success("Login Successful");
-                navigate("/adminhome");
-                break;
-
-              case "Renter":
-                message.success("Login Successful");
-                navigate("/renterhome");
-                break;
-
-              case "Owner":
-                if (isLoggedIn.granted === "ungranted") {
-                  message.error("Your account is not yet confirmed by the admin");
-                } else {
-                  message.success("Login Successful");
-                  navigate("/ownerhome");
-                }
-                break;
-              default:
-                navigate("/login");
-                break;
+            if (isLoggedIn.role === "admin") {
+              message.success("Login Successful");
+              navigate("/adminhome");
+            }
+            else if (isLoggedIn.propertyAccess === true) {
+              message.success("Login Successful");
+              navigate("/ownerhome");
+            }
+            else {
+              message.success("Login Successful");
+              navigate("/renterhome");
             }
             setTimeout(() => {
               window.location.reload()

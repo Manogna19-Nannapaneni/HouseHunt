@@ -7,33 +7,25 @@ const bookingSchema = require("../schemas/bookingModel");
 //////////for registering/////////////////////////////
 const registerController = async (req, res) => {
   try {
-    let granted = "";
     const existsUser = await userSchema.findOne({ email: req.body.email });
+
     if (existsUser) {
       return res
         .status(200)
         .send({ message: "User already exists", success: false });
     }
+
     const password = req.body.password;
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
+
     req.body.password = hashedPassword;
 
-    if (req.body.type === "Owner") {
-      granted = "ungranted";
-      const newUser = new userSchema({ ...req.body, granted });
-      await newUser.save();
-    } else {
-      const newUser = new userSchema(req.body);
-      await newUser.save();
-    }
+    const newUser = new userSchema(req.body);
 
-    ///////////aur you can do this////////
-    //     if (req.body.type === "Owner") {
-    //       newUser.set("granted", "pending", { strict: false });
-    //     }
-    //////////////////// for this, then you need to remove strict keyword from schema//////////////////////
+    await newUser.save();
 
+  
     return res.status(201).send({ message: "Register Success", success: true });
   } catch (error) {
     console.log(error);
@@ -47,7 +39,7 @@ const registerController = async (req, res) => {
 const loginController = async (req, res) => {
   try {
     const user = await userSchema.findOne({ email: req.body.email });
-    
+
     if (!user) {
       return res
         .status(200)
@@ -63,7 +55,7 @@ const loginController = async (req, res) => {
       expiresIn: "1d",
     });
     user.password = undefined;
-    
+
     return res.status(200).send({
       message: "Login success successfully",
       success: true,

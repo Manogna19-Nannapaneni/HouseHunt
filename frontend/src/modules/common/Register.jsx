@@ -9,9 +9,6 @@ import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import Typography from '@mui/material/Typography';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import axios from 'axios';
 import { message } from 'antd';
 const Register = () => {
@@ -19,8 +16,7 @@ const Register = () => {
   const [data, setData] = useState({
     name: "",
     email: "",
-    password: "",
-    type: ""
+    password: ""
   })
 
   const handleChange = (e) => {
@@ -30,7 +26,7 @@ const Register = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    if (!data?.name || !data?.email || !data?.password || !data?.type) return alert("Please fill all fields");
+    if (!data?.name || !data?.email || !data?.password) return alert("Please fill all fields");
     else {
       axios.post('http://localhost:8001/api/user/register', data)
         .then((response) => {
@@ -93,7 +89,7 @@ const Register = () => {
               margin="normal"
               fullWidth
               id="name"
-              label="Renter Full Name/Owner Name"
+              label="Full Name"
               name="name"
               value={data.name}
               onChange={handleChange}
@@ -122,21 +118,7 @@ const Register = () => {
               id="password"
               autoComplete="current-password"
             />
-            <InputLabel id="demo-simple-select-label">User Type</InputLabel>
-            <Select
-              labelId="demo-simple-select-label"
-              id="demo-simple-select"
-              name='type'
-              value={data.type}
-              label="type"
-              defaultValue="Select User"
-              onChange={handleChange}
-              style={{ width: '200px' }}
-            >
-              <MenuItem value={'Select User'} disabled>Select User</MenuItem>
-              <MenuItem value={'Renter'}>Renter</MenuItem>
-              <MenuItem value={"Owner"}>Owner</MenuItem>
-            </Select>
+
             <Box mt={2}>
               <Button
                 type="submit"

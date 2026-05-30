@@ -16,9 +16,19 @@ const userModel = mongoose.Schema({
     type: String,
     required: [true, "password is required"],
   },
-  type: {
+  role: {
     type: String,
-    required: [true, "type is required"],
+    default: "user",
+  },
+
+  propertyAccess: {
+    type: Boolean,
+    default: false,
+  },
+
+  requestStatus: {
+    type: String,
+    default: "none",
   },
 }, {
   strict: false,
