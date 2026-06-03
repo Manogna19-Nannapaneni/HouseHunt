@@ -9,6 +9,9 @@ const EditProperty = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
+    const [existingImages, setExistingImages] = useState([]);
+    const [newImages, setNewImages] = useState([]);
+    const [newPreviews, setNewPreviews] = useState([]);
     const [formData, setFormData] = useState({
         propertyType: "House",
         propertyAdType: "Rent",
@@ -30,6 +33,7 @@ const EditProperty = () => {
                     contactNumber: data.contactNumber,
                     additionalInfo: data.additionalInfo || "",
                 });
+                setExistingImages(data.images || []);
             } catch (err) {
                 toast.error("Property not found");
                 navigate("/my-properties");
@@ -43,11 +47,41 @@ const EditProperty = () => {
     const handleChange = (e) =>
         setFormData({ ...formData, [e.target.name]: e.target.value });
 
+    const handleNewImages = (e) => {
+        const files = Array.from(e.target.files);
+        const updated = [...newImages, ...files];
+        if (updated.length + existingImages.length > 10) {
+            toast.error("Maximum 10 images allowed total");
+            return;
+        }
+        setNewImages(updated);
+        setNewPreviews(updated.map((f) => URL.createObjectURL(f)));
+        toast.info(`${updated.length} new image(s) selected`);
+    };
+
+    const removeNewImage = (index) => {
+        const updated = newImages.filter((_, i) => i !== index);
+        setNewImages(updated);
+        setNewPreviews(updated.map((f) => URL.createObjectURL(f)));
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
         try {
+            // First update the text fields
             await API.put(`/properties/${id}`, formData);
+
+            // If new images selected, upload them too
+            if (newImages.length > 0) {
+                const form = new FormData();
+                Object.keys(formData).forEach((key) => form.append(key, formData[key]));
+                newImages.forEach((img) => form.append("images", img));
+                await API.put(`/properties/${id}/images`, form, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
+            }
+
             toast.success("Property updated!");
             navigate("/my-properties");
         } catch (err) {
@@ -138,6 +172,62 @@ const EditProperty = () => {
                                     onChange={handleChange}
                                 />
                             </div>
+
+                            {/* Existing Images */}
+                            <div style={{ ...styles.field, gridColumn: "1 / -1" }}>
+                                <label style={styles.label}>
+                                    Current Images ({existingImages.length})
+                                </label>
+                                {existingImages.length > 0 ? (
+                                    <div style={styles.previews}>
+                                        {existingImages.map((img, i) => (
+                                            <div key={i} style={styles.previewWrap}>
+                                                <img
+                                                    src={img.imageUrl}
+                                                    alt={`existing-${i}`}
+                                                    style={styles.previewImg}
+                                                />
+                                                <div style={styles.existingLabel}>Saved</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <p style={{ color: "#888", fontSize: "14px" }}>No existing images</p>
+                                )}
+                            </div>
+
+                            {/* Add New Images */}
+                            <div style={{ ...styles.field, gridColumn: "1 / -1" }}>
+                                <label style={styles.label}>Add New Images</label>
+                                <input
+                                    type="file"
+                                    multiple
+                                    accept="image/*"
+                                    onChange={handleNewImages}
+                                    style={styles.fileInput}
+                                />
+                                {newImages.length > 0 && (
+                                    <>
+                                        <p style={{ color: "#2e7d32", fontWeight: 600, fontSize: "14px", marginTop: "8px" }}>
+                                            ✅ {newImages.length} new image(s) selected
+                                        </p>
+                                        <div style={styles.previews}>
+                                            {newPreviews.map((src, i) => (
+                                                <div key={i} style={styles.previewWrap}>
+                                                    <img src={src} alt={`new-${i}`} style={styles.previewImg} />
+                                                    <button
+                                                        type="button"
+                                                        style={styles.removeBtn}
+                                                        onClick={() => removeNewImage(i)}
+                                                    >
+                                                        ✕
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
                         </div>
 
                         <button style={styles.btnSubmit} type="submit" disabled={loading}>
@@ -167,6 +257,25 @@ const styles = {
     input: {
         padding: "10px 14px", border: "1px solid #ddd", borderRadius: "8px",
         fontSize: "14px", outline: "none", color: "#333",
+    },
+    fileInput: { padding: "10px 0", fontSize: "14px" },
+    previews: { display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "12px" },
+    previewWrap: { position: "relative" },
+    previewImg: {
+        width: "90px", height: "90px", objectFit: "cover",
+        borderRadius: "8px", border: "2px solid #ddd",
+    },
+    existingLabel: {
+        position: "absolute", bottom: "4px", left: "0", right: "0",
+        textAlign: "center", background: "rgba(0,0,0,0.5)", color: "#fff",
+        fontSize: "10px", fontWeight: 600, borderRadius: "0 0 6px 6px",
+        padding: "2px 0",
+    },
+    removeBtn: {
+        position: "absolute", top: "-6px", right: "-6px",
+        background: "#ff4d4f", color: "#fff", border: "none",
+        borderRadius: "50%", width: "20px", height: "20px",
+        fontSize: "11px", cursor: "pointer", fontWeight: 700,
     },
     btnSubmit: {
         width: "100%", padding: "14px", background: "#1a73e8", color: "#fff",
