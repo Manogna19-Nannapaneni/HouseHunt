@@ -22,15 +22,17 @@ const AddProperty = () => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
 
     const handleImages = (e) => {
-        const files = Array.from(e.target.files);
-        console.log("Files selected:", files.length, files.map(f => f.name));
-        if (files.length > 10) {
+        const newFiles = Array.from(e.target.files);
+        const updatedFiles = [...images, ...newFiles];
+
+        if (updatedFiles.length > 10) {
             toast.error("Maximum 10 images allowed");
             return;
         }
-        setImages(files);
-        setPreviews(files.map((f) => URL.createObjectURL(f)));
-        toast.info(`${files.length} image(s) selected`);
+
+        setImages(updatedFiles);
+        setPreviews(updatedFiles.map((f) => URL.createObjectURL(f)));
+        toast.info(`${updatedFiles.length} image(s) selected`);
     };
 
     const handleSubmit = async (e) => {
@@ -156,10 +158,30 @@ const AddProperty = () => {
                                 <input
                                     type="file"
                                     multiple
-                                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                                    accept="image/*"
                                     onChange={handleImages}
                                     style={styles.fileInput}
                                 />
+
+                                {/* Show count and clear button */}
+                                {images.length > 0 && (
+                                    <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "8px" }}>
+                                        <span style={{ color: "#2e7d32", fontWeight: 600, fontSize: "14px" }}>
+                                            ✅ {images.length} image(s) selected
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => { setImages([]); setPreviews([]); }}
+                                            style={{
+                                                background: "#ffebee", color: "#c62828", border: "none",
+                                                borderRadius: "6px", padding: "4px 12px", fontSize: "13px",
+                                                fontWeight: 600, cursor: "pointer",
+                                            }}
+                                        >
+                                            Clear All
+                                        </button>
+                                    </div>
+                                )}
                                 {previews.length > 0 && (
                                     <div style={styles.previews}>
                                         {previews.map((src, i) => (

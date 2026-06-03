@@ -14,21 +14,14 @@ const storage = new CloudinaryStorage({
     return {
       folder: "househunt/properties",
       public_id: `property_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+      resource_type: "image",
     };
   },
 });
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // 5MB per file
-  fileFilter: (req, file, cb) => {
-    const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-    if (allowed.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only jpg, png, webp images are allowed"), false);
-    }
-  },
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB per file
 });
 
 module.exports = { cloudinary, upload };
