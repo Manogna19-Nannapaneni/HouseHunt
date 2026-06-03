@@ -23,21 +23,45 @@ const AddProperty = () => {
 
     const handleImages = (e) => {
         const files = Array.from(e.target.files);
+        console.log("Files selected:", files.length, files.map(f => f.name));
+        if (files.length > 10) {
+            toast.error("Maximum 10 images allowed");
+            return;
+        }
         setImages(files);
         setPreviews(files.map((f) => URL.createObjectURL(f)));
+        toast.info(`${files.length} image(s) selected`);
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (images.length === 0) { toast.error("Please upload at least one image"); return; }
+
         setLoading(true);
         try {
             const form = new FormData();
-            Object.keys(formData).forEach((key) => form.append(key, formData[key]));
-            images.forEach((img) => form.append("images", img));
+            form.append("propertyType", formData.propertyType);
+            form.append("propertyAdType", formData.propertyAdType);
+            form.append("propertyAddress", formData.propertyAddress);
+            form.append("propertyAmt", formData.propertyAmt);
+            form.append("contactNumber", formData.contactNumber);
+            form.append("additionalInfo", formData.additionalInfo);
+
+            // Append each image individually
+            images.forEach((img) => {
+                form.append("images", img);
+            });
+
+            // Debug - check what's being sent
+            console.log("Total images being sent:", images.length);
+            for (let pair of form.entries()) {
+                console.log(pair[0], pair[1]);
+            }
+
             await API.post("/properties", form, {
                 headers: { "Content-Type": "multipart/form-data" },
             });
+
             toast.success("Property listed successfully!");
             navigate("/my-properties");
         } catch (err) {
@@ -46,7 +70,6 @@ const AddProperty = () => {
             setLoading(false);
         }
     };
-
     return (
         <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
             <Navbar />
@@ -133,7 +156,7 @@ const AddProperty = () => {
                                 <input
                                     type="file"
                                     multiple
-                                    accept="image/*"
+                                    accept="image/jpeg,image/jpg,image/png,image/webp"
                                     onChange={handleImages}
                                     style={styles.fileInput}
                                 />
