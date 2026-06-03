@@ -12,6 +12,8 @@ import MyProperties from "./modules/user/MyProperties";
 import EditProperty from "./modules/user/EditProperty";
 import MyBookings from "./modules/user/MyBookings";
 import UserProfile from "./modules/user/UserProfile";
+import Wishlist from "./modules/user/Wishlist";
+
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
@@ -40,6 +42,7 @@ function App() {
           <Route path="/properties" element={<PropertyListPage />} />
           <Route path="/properties/:id" element={<PropertyDetailPage />} />
           <Route path="/property-bookings" element={<ProtectedRoute><PropertyBookings /></ProtectedRoute>} />
+          <Route path="/wishlist" element={<ProtectedRoute><Wishlist /></ProtectedRoute>} />
           {/* User Protected Routes */}
           <Route path="/dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
