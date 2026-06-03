@@ -10,7 +10,6 @@ const {
 } = require("../controllers/propertyController");
 const { protect, propertyAccessOnly } = require("../middlewares/authMiddleware");
 
-// Import upload separately with error handling
 let upload;
 try {
   const cloudinaryConfig = require("../config/cloudinary");
@@ -36,5 +35,38 @@ router.post("/", protect, propertyAccessOnly, (req, res, next) => {
 
 router.put("/:id", protect, propertyAccessOnly, updateProperty);
 router.delete("/:id", protect, deleteProperty);
+
+// Add new images to existing property
+router.put("/:id/images", protect, propertyAccessOnly, (req, res, next) => {
+  upload.array("images", 10)(req, res, (err) => {
+    if (err) {
+      console.error("❌ Image update error:", err);
+      return res.status(500).json({ message: err.message || "Image upload failed" });
+    }
+    next();
+  });
+}, async (req, res) => {
+  try {
+    const Property = require("../schemas/Property");
+    const property = await Property.findById(req.params.id);
+    if (!property) return res.status(404).json({ message: "Property not found" });
+
+    if (property.ownerId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+
+    const newImages = req.files?.map((file) => ({
+      imageUrl: file.path,
+      publicId: file.filename,
+    })) || [];
+
+    property.images = [...property.images, ...newImages];
+    await property.save();
+
+    res.json({ message: "Images updated", property });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 module.exports = router;
