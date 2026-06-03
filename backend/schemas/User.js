@@ -12,6 +12,7 @@ const userSchema = new mongoose.Schema(
       enum: ["none", "pending", "approved", "rejected"],
       default: "none",
     },
+    wishlist: [{ type: mongoose.Schema.Types.ObjectId, ref: "Property" }],
   },
   { timestamps: true }
 );

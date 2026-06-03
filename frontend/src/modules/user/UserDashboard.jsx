@@ -105,6 +105,11 @@ const UserDashboard = () => {
                             <p style={styles.cardDesc}>Approve or reject bookings on your properties</p>
                         </div>
                     )}
+                    <div style={styles.card} onClick={() => navigate("/wishlist")}>
+                        <div style={styles.cardIcon}>❤️</div>
+                        <h4 style={styles.cardTitle}>My Wishlist</h4>
+                        <p style={styles.cardDesc}>View your saved properties</p>
+                    </div>
                 </div>
             </div>
         </div>

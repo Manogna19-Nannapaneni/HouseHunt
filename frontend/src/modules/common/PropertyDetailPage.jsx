@@ -15,6 +15,7 @@ const PropertyDetailPage = () => {
     const [showBooking, setShowBooking] = useState(false);
     const [phone, setPhone] = useState("");
     const [booking, setBooking] = useState(false);
+    const [isWishlisted, setIsWishlisted] = useState(false);
 
     useEffect(() => {
         const fetchProperty = async () => {
@@ -30,6 +31,18 @@ const PropertyDetailPage = () => {
         };
         fetchProperty();
     }, [id]);
+
+    useEffect(() => {
+        const checkWishlist = async () => {
+            if (!userInfo) return;
+            try {
+                const { data } = await API.get("/users/wishlist");
+                const found = data.some((p) => p._id === id);
+                setIsWishlisted(found);
+            } catch (err) { }
+        };
+        checkWishlist();
+    }, [id, userInfo]);
 
     const handleBook = async () => {
         if (!userInfo) { navigate("/login"); return; }
@@ -47,6 +60,17 @@ const PropertyDetailPage = () => {
         }
     };
 
+    const handleWishlist = async () => {
+        if (!userInfo) { navigate("/login"); return; }
+        try {
+            await API.post(`/users/wishlist/${id}`);
+            setIsWishlisted(!isWishlisted);
+            toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist!");
+        } catch (err) {
+            toast.error("Failed to update wishlist");
+        }
+    };
+
     if (loading) return (
         <div style={{ fontFamily: "Inter, sans-serif" }}>
             <Navbar />
@@ -61,7 +85,6 @@ const PropertyDetailPage = () => {
             <Navbar />
             <div style={styles.container}>
 
-                {/* Back Button */}
                 <button style={styles.backBtn} onClick={() => navigate("/properties")}>
                     ← Back to Properties
                 </button>
@@ -77,7 +100,6 @@ const PropertyDetailPage = () => {
                                         alt="property"
                                         style={styles.mainImg}
                                     />
-                                    {/* Left Arrow */}
                                     {property.images.length > 1 && (
                                         <button
                                             style={styles.arrowLeft}
@@ -88,7 +110,6 @@ const PropertyDetailPage = () => {
                                             ‹
                                         </button>
                                     )}
-                                    {/* Right Arrow */}
                                     {property.images.length > 1 && (
                                         <button
                                             style={styles.arrowRight}
@@ -99,7 +120,6 @@ const PropertyDetailPage = () => {
                                             ›
                                         </button>
                                     )}
-                                    {/* Image Counter */}
                                     {property.images.length > 1 && (
                                         <div style={styles.imgCounter}>
                                             {activeImg + 1} / {property.images.length}
@@ -117,7 +137,6 @@ const PropertyDetailPage = () => {
                             </span>
                         </div>
 
-                        {/* Thumbnail Row */}
                         {property.images?.length > 1 && (
                             <div style={styles.thumbRow}>
                                 {property.images.map((img, i) => (
@@ -168,9 +187,23 @@ const PropertyDetailPage = () => {
                             <a href={`tel:${property.contactNumber}`} style={styles.btnContact}>
                                 📞 Call Owner
                             </a>
+                            <button
+                                style={{
+                                    padding: "12px 16px",
+                                    background: isWishlisted ? "#ffebee" : "#fff",
+                                    color: isWishlisted ? "#c62828" : "#555",
+                                    border: "2px solid #ddd",
+                                    borderRadius: "8px",
+                                    fontWeight: 600,
+                                    fontSize: "15px",
+                                    cursor: "pointer",
+                                }}
+                                onClick={handleWishlist}
+                            >
+                                {isWishlisted ? "❤️" : "🤍"}
+                            </button>
                         </div>
 
-                        {/* Booking Form */}
                         {showBooking && (
                             <div style={styles.bookingForm}>
                                 <h4 style={styles.infoTitle}>Confirm Booking</h4>
