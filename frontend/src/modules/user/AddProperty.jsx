@@ -64,7 +64,7 @@ const AddProperty = () => {
                 headers: { "Content-Type": "multipart/form-data" },
             });
 
-            toast.success("Property listed successfully!");
+            toast.success("Property submitted! Waiting for admin approval.");
             navigate("/my-properties");
         } catch (err) {
             toast.error(err.response?.data?.message || "Failed to add property");
@@ -191,9 +191,15 @@ const AddProperty = () => {
                                 )}
                             </div>
                         </div>
-
+                        <div style={{
+                            background: "#fff8e1", border: "1px solid #ffe082",
+                            borderRadius: "8px", padding: "12px 16px",
+                            marginBottom: "16px", fontSize: "14px", color: "#f57c00",
+                        }}>
+                            ⚠️ Your property will be reviewed by admin before it goes live on the listing page.
+                        </div>
                         <button style={styles.btnSubmit} type="submit" disabled={loading}>
-                            {loading ? "Uploading..." : "List Property"}
+                            {loading ? "Uploading..." : "Submit for Approval"}
                         </button>
                     </form>
                 </div>
