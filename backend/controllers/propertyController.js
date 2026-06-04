@@ -1,11 +1,11 @@
 const Property = require("../schemas/Property");
 const { cloudinary } = require("../config/cloudinary");
 
-// @route GET /api/properties
+// @route GET /api/properties — public, only approved
 const getAllProperties = async (req, res) => {
   try {
     const { propertyType, propertyAdType, location, minPrice, maxPrice } = req.query;
-    const filter = { isActive: true };
+    const filter = { isActive: true, status: "approved" };
 
     if (propertyType) filter.propertyType = propertyType;
     if (propertyAdType) filter.propertyAdType = propertyAdType;
@@ -36,7 +36,7 @@ const getPropertyById = async (req, res) => {
   }
 };
 
-// @route POST /api/properties
+// @route POST /api/properties — status defaults to pending
 const createProperty = async (req, res) => {
   try {
     console.log("Body:", req.body);
@@ -70,6 +70,7 @@ const createProperty = async (req, res) => {
       additionalInfo,
       contactNumber,
       images,
+      status: "pending",
     });
 
     res.status(201).json(property);
@@ -101,7 +102,6 @@ const deleteProperty = async (req, res) => {
     const property = await Property.findById(req.params.id);
     if (!property) return res.status(404).json({ message: "Property not found" });
 
-    // Check if req.user exists
     if (!req.user) return res.status(401).json({ message: "Not authorized" });
 
     const isOwner = property.ownerId && property.ownerId.toString() === req.user._id.toString();
@@ -109,7 +109,6 @@ const deleteProperty = async (req, res) => {
 
     if (!isOwner && !isAdmin) return res.status(403).json({ message: "Not authorized" });
 
-    // Delete images from Cloudinary
     for (const img of property.images) {
       try {
         await cloudinary.uploader.destroy(img.publicId);

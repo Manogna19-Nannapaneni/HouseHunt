@@ -21,6 +21,12 @@ const propertySchema = new mongoose.Schema(
     additionalInfo: { type: String },
     contactNumber: { type: String, required: true },
     isActive: { type: Boolean, default: true },
+    status: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "pending",
+    },
+    adminNote: { type: String, default: "" },
   },
   { timestamps: true }
 );

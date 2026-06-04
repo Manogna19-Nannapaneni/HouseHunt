@@ -50,6 +50,36 @@ const getAllProperties = async (req, res) => {
   }
 };
 
+// @route PUT /api/admin/properties/:id/approve
+const approveProperty = async (req, res) => {
+  try {
+    const property = await Property.findByIdAndUpdate(
+      req.params.id,
+      { status: "approved", adminNote: req.body.note || "" },
+      { new: true }
+    );
+    if (!property) return res.status(404).json({ message: "Property not found" });
+    res.json({ message: "Property approved", property });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// @route PUT /api/admin/properties/:id/reject
+const rejectProperty = async (req, res) => {
+  try {
+    const property = await Property.findByIdAndUpdate(
+      req.params.id,
+      { status: "rejected", adminNote: req.body.note || "" },
+      { new: true }
+    );
+    if (!property) return res.status(404).json({ message: "Property not found" });
+    res.json({ message: "Property rejected", property });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 // @route GET /api/admin/bookings
 const getAllBookings = async (req, res) => {
   try {
@@ -63,4 +93,12 @@ const getAllBookings = async (req, res) => {
   }
 };
 
-module.exports = { getAllUsers, approvePropertyAccess, rejectPropertyAccess, getAllProperties, getAllBookings };
+module.exports = {
+  getAllUsers,
+  approvePropertyAccess,
+  rejectPropertyAccess,
+  getAllProperties,
+  approveProperty,
+  rejectProperty,
+  getAllBookings,
+};

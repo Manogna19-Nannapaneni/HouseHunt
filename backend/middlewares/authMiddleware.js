@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require("../schemas/User");
 
-// Protect any logged-in user route
 const protect = async (req, res, next) => {
   let token;
   if (req.headers.authorization?.startsWith("Bearer")) {
@@ -18,7 +17,6 @@ const protect = async (req, res, next) => {
   }
 };
 
-// Admin-only route guard
 const adminOnly = (req, res, next) => {
   if (req.user && req.user.role === "admin") {
     next();
@@ -27,13 +25,4 @@ const adminOnly = (req, res, next) => {
   }
 };
 
-// Property access guard
-const propertyAccessOnly = (req, res, next) => {
-  if (req.user && req.user.propertyAccess) {
-    next();
-  } else {
-    res.status(403).json({ message: "Access denied: Property access required" });
-  }
-};
-
-module.exports = { protect, adminOnly, propertyAccessOnly };
+module.exports = { protect, adminOnly };
