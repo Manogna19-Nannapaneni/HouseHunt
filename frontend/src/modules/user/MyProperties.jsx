@@ -77,9 +77,23 @@ const MyProperties = () => {
                                     </span>
                                 </div>
                                 <div style={styles.cardBody}>
-                                    <span style={styles.typeBadge}>{p.propertyType}</span>
+                                    <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "8px", flexWrap: "wrap" }}>
+                                        <span style={styles.typeBadge}>{p.propertyType}</span>
+                                        <span style={{
+                                            padding: "3px 10px", borderRadius: "20px", fontSize: "12px", fontWeight: 600,
+                                            background: p.status === "approved" ? "#e8f5e9" : p.status === "rejected" ? "#ffebee" : "#fff8e1",
+                                            color: p.status === "approved" ? "#2e7d32" : p.status === "rejected" ? "#c62828" : "#f57c00",
+                                        }}>
+                                            {p.status === "approved" ? "✅ Live" : p.status === "rejected" ? "❌ Rejected" : "⏳ Pending Review"}
+                                        </span>
+                                    </div>
                                     <h4 style={styles.address}>{p.propertyAddress}</h4>
                                     <p style={styles.price}>₹ {p.propertyAmt?.toLocaleString()}</p>
+                                    {p.adminNote && (
+                                        <p style={{ color: "#888", fontSize: "12px", marginBottom: "10px" }}>
+                                            📝 {p.adminNote}
+                                        </p>
+                                    )}
                                     <div style={styles.actions}>
                                         <button style={styles.btnView} onClick={() => navigate(`/properties/${p._id}`)}>
                                             View

@@ -8,7 +8,7 @@ const {
   deleteProperty,
   getMyProperties,
 } = require("../controllers/propertyController");
-const { protect, propertyAccessOnly } = require("../middlewares/authMiddleware");
+const { protect } = require("../middlewares/authMiddleware");
 
 let upload;
 try {
@@ -23,7 +23,7 @@ router.get("/", getAllProperties);
 router.get("/my-properties", protect, getMyProperties);
 router.get("/:id", getPropertyById);
 
-router.post("/", protect, propertyAccessOnly, (req, res, next) => {
+router.post("/", protect, (req, res, next) => {
   upload.array("images", 10)(req, res, (err) => {
     if (err) {
       console.error("❌ Multer/Cloudinary upload error:", err);
@@ -33,11 +33,10 @@ router.post("/", protect, propertyAccessOnly, (req, res, next) => {
   });
 }, createProperty);
 
-router.put("/:id", protect, propertyAccessOnly, updateProperty);
+router.put("/:id", protect, updateProperty);
 router.delete("/:id", protect, deleteProperty);
 
-// Add new images to existing property
-router.put("/:id/images", protect, propertyAccessOnly, (req, res, next) => {
+router.put("/:id/images", protect, (req, res, next) => {
   upload.array("images", 10)(req, res, (err) => {
     if (err) {
       console.error("❌ Image update error:", err);
