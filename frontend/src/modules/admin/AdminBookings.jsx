@@ -7,6 +7,8 @@ const AdminBookings = () => {
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState("all");
+    const [fromDate, setFromDate] = useState("");
+    const [toDate, setToDate] = useState("");
 
     useEffect(() => {
         fetchBookings();
@@ -24,10 +26,11 @@ const AdminBookings = () => {
     };
 
     const filtered = bookings.filter((b) => {
-        if (filter === "Pending") return b.bookingStatus === "Pending";
-        if (filter === "Approved") return b.bookingStatus === "Approved";
-        if (filter === "Rejected") return b.bookingStatus === "Rejected";
-        return true;
+        const matchesStatus = filter === "all" ? true : b.bookingStatus === filter;
+        const bookingDate = new Date(b.createdAt);
+        const matchesFrom = fromDate ? bookingDate >= new Date(fromDate) : true;
+        const matchesTo = toDate ? bookingDate <= new Date(toDate + "T23:59:59") : true;
+        return matchesStatus && matchesFrom && matchesTo;
     });
 
     const statusBadge = (status) => {
@@ -53,6 +56,36 @@ const AdminBookings = () => {
             <Navbar />
             <div style={styles.container}>
                 <h2 style={styles.pageTitle}>📅 Bookings Management</h2>
+
+                {/* Date Range Filter */}
+                <div style={styles.dateRow}>
+                    <div style={styles.dateField}>
+                        <label style={styles.dateLabel}>From Date</label>
+                        <input
+                            type="date"
+                            style={styles.dateInput}
+                            value={fromDate}
+                            onChange={(e) => setFromDate(e.target.value)}
+                        />
+                    </div>
+                    <div style={styles.dateField}>
+                        <label style={styles.dateLabel}>To Date</label>
+                        <input
+                            type="date"
+                            style={styles.dateInput}
+                            value={toDate}
+                            onChange={(e) => setToDate(e.target.value)}
+                        />
+                    </div>
+                    {(fromDate || toDate) && (
+                        <button
+                            style={styles.clearBtn}
+                            onClick={() => { setFromDate(""); setToDate(""); }}
+                        >
+                            Clear Dates
+                        </button>
+                    )}
+                </div>
 
                 {/* Filter Tabs */}
                 <div style={styles.tabs}>
@@ -122,6 +155,21 @@ const AdminBookings = () => {
 const styles = {
     container: { maxWidth: "1100px", margin: "0 auto", padding: "40px 20px" },
     pageTitle: { fontSize: "26px", fontWeight: 700, color: "#1a1a1a", marginBottom: "24px" },
+    dateRow: {
+        display: "flex", gap: "16px", alignItems: "flex-end",
+        marginBottom: "16px", flexWrap: "wrap",
+    },
+    dateField: { display: "flex", flexDirection: "column", gap: "6px" },
+    dateLabel: { fontSize: "13px", fontWeight: 600, color: "#555" },
+    dateInput: {
+        padding: "9px 12px", border: "1px solid #ddd",
+        borderRadius: "8px", fontSize: "14px", outline: "none",
+    },
+    clearBtn: {
+        padding: "9px 18px", background: "#ffebee", color: "#c62828",
+        border: "none", borderRadius: "8px", fontWeight: 600,
+        fontSize: "14px", cursor: "pointer", alignSelf: "flex-end",
+    },
     tabs: { display: "flex", gap: "10px", marginBottom: "24px", flexWrap: "wrap" },
     tab: {
         padding: "10px 22px", border: "2px solid #ddd", borderRadius: "8px",

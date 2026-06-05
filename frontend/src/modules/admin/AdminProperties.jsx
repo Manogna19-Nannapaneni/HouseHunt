@@ -9,6 +9,7 @@ const AdminProperties = () => {
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState("pending");
     const [noteMap, setNoteMap] = useState({});
+    const [search, setSearch] = useState("");
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -62,10 +63,17 @@ const AdminProperties = () => {
     };
 
     const filtered = properties.filter((p) => {
-        if (filter === "pending") return p.status === "pending";
-        if (filter === "approved") return p.status === "approved";
-        if (filter === "rejected") return p.status === "rejected";
-        return true;
+        const matchesFilter =
+            filter === "all" ? true :
+                filter === "pending" ? p.status === "pending" :
+                    filter === "approved" ? p.status === "approved" :
+                        p.status === "rejected";
+
+        const matchesSearch =
+            p.ownerName?.toLowerCase().includes(search.toLowerCase()) ||
+            p.propertyAddress?.toLowerCase().includes(search.toLowerCase());
+
+        return matchesFilter && matchesSearch;
     });
 
     const statusBadge = (status) => {
@@ -90,6 +98,16 @@ const AdminProperties = () => {
             <Navbar />
             <div style={styles.container}>
                 <h2 style={styles.pageTitle}>🏠 Property Verification</h2>
+
+                {/* Search */}
+                <div style={styles.searchWrap}>
+                    <input
+                        style={styles.searchInput}
+                        placeholder="Search by owner name or address..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </div>
 
                 {/* Filter Tabs */}
                 <div style={styles.tabs}>
@@ -132,7 +150,7 @@ const AdminProperties = () => {
                                 <div style={styles.details}>
                                     <div style={styles.detailsTop}>
                                         <div>
-                                            <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "8px" }}>
+                                            <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "8px", flexWrap: "wrap" }}>
                                                 <span style={styles.typeBadge}>{property.propertyType}</span>
                                                 <span style={{
                                                     ...styles.typeBadge,
@@ -172,28 +190,16 @@ const AdminProperties = () => {
                                                 onChange={(e) => setNoteMap({ ...noteMap, [property._id]: e.target.value })}
                                             />
                                             <div style={styles.actionBtns}>
-                                                <button
-                                                    style={styles.btnView}
-                                                    onClick={() => navigate(`/properties/${property._id}`)}
-                                                >
+                                                <button style={styles.btnView} onClick={() => navigate(`/properties/${property._id}`)}>
                                                     👁 View Full
                                                 </button>
-                                                <button
-                                                    style={styles.btnApprove}
-                                                    onClick={() => handleApprove(property._id)}
-                                                >
+                                                <button style={styles.btnApprove} onClick={() => handleApprove(property._id)}>
                                                     ✅ Approve & Publish
                                                 </button>
-                                                <button
-                                                    style={styles.btnReject}
-                                                    onClick={() => handleReject(property._id)}
-                                                >
+                                                <button style={styles.btnReject} onClick={() => handleReject(property._id)}>
                                                     ❌ Reject
                                                 </button>
-                                                <button
-                                                    style={styles.btnDelete}
-                                                    onClick={() => handleDelete(property._id)}
-                                                >
+                                                <button style={styles.btnDelete} onClick={() => handleDelete(property._id)}>
                                                     🗑 Delete
                                                 </button>
                                             </div>
@@ -202,16 +208,10 @@ const AdminProperties = () => {
 
                                     {property.status !== "pending" && (
                                         <div style={styles.actionBtns}>
-                                            <button
-                                                style={styles.btnView}
-                                                onClick={() => navigate(`/properties/${property._id}`)}
-                                            >
+                                            <button style={styles.btnView} onClick={() => navigate(`/properties/${property._id}`)}>
                                                 👁 View
                                             </button>
-                                            <button
-                                                style={styles.btnDelete}
-                                                onClick={() => handleDelete(property._id)}
-                                            >
+                                            <button style={styles.btnDelete} onClick={() => handleDelete(property._id)}>
                                                 🗑 Delete
                                             </button>
                                         </div>
@@ -229,6 +229,12 @@ const AdminProperties = () => {
 const styles = {
     container: { maxWidth: "1100px", margin: "0 auto", padding: "40px 20px" },
     pageTitle: { fontSize: "26px", fontWeight: 700, color: "#1a1a1a", marginBottom: "24px" },
+    searchWrap: { marginBottom: "16px" },
+    searchInput: {
+        width: "100%", maxWidth: "400px", padding: "10px 16px",
+        border: "1px solid #ddd", borderRadius: "8px",
+        fontSize: "14px", outline: "none", boxSizing: "border-box",
+    },
     tabs: { display: "flex", gap: "10px", marginBottom: "24px", flexWrap: "wrap" },
     tab: {
         padding: "10px 22px", border: "2px solid #ddd", borderRadius: "8px",
