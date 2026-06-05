@@ -8,10 +8,10 @@ const getProfile = async (req, res) => {
 // @route PUT /api/users/profile
 const updateProfile = async (req, res) => {
   try {
-    const { name } = req.body;
+    const { name, phone } = req.body;
     const user = await User.findByIdAndUpdate(
       req.user._id,
-      { name },
+      { name, phone },
       { new: true }
     ).select("-password");
     res.json(user);
