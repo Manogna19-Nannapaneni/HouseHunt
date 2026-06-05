@@ -10,14 +10,15 @@ const UserProfile = () => {
     const navigate = useNavigate();
     const [editing, setEditing] = useState(false);
     const [name, setName] = useState(userInfo?.name || "");
+    const [phone, setPhone] = useState(userInfo?.phone || "");
     const [loading, setLoading] = useState(false);
 
     const handleSave = async () => {
         if (!name.trim()) { toast.error("Name cannot be empty"); return; }
         setLoading(true);
         try {
-            const { data } = await API.put("/users/profile", { name });
-            updateUser({ name: data.name });
+            const { data } = await API.put("/users/profile", { name, phone });
+            updateUser({ name: data.name, phone: data.phone });
             toast.success("Profile updated!");
             setEditing(false);
         } catch (err) {
@@ -27,17 +28,11 @@ const UserProfile = () => {
         }
     };
 
-    const statusColor = (status) => {
-        const map = {
-            none: { bg: "#f5f5f5", color: "#888" },
-            pending: { bg: "#fff8e1", color: "#f57c00" },
-            approved: { bg: "#e8f5e9", color: "#2e7d32" },
-            rejected: { bg: "#ffebee", color: "#c62828" },
-        };
-        return map[status] || map.none;
+    const handleCancel = () => {
+        setEditing(false);
+        setName(userInfo?.name || "");
+        setPhone(userInfo?.phone || "");
     };
-
-    const s = statusColor(userInfo?.requestStatus);
 
     return (
         <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
@@ -68,6 +63,7 @@ const UserProfile = () => {
                                 style={styles.input}
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
+                                placeholder="Enter your name"
                             />
                         ) : (
                             <span style={styles.infoValue}>{userInfo?.name}</span>
@@ -77,6 +73,25 @@ const UserProfile = () => {
                     <div style={styles.infoRow}>
                         <span style={styles.infoLabel}>Email</span>
                         <span style={styles.infoValue}>{userInfo?.email}</span>
+                    </div>
+
+                    <div style={styles.infoRow}>
+                        <span style={styles.infoLabel}>Phone Number</span>
+                        {editing ? (
+                            <input
+                                style={styles.input}
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                placeholder="Enter your phone number"
+                                type="tel"
+                            />
+                        ) : (
+                            <span style={styles.infoValue}>
+                                {userInfo?.phone ? userInfo.phone : (
+                                    <span style={{ color: "#aaa", fontStyle: "italic" }}>Not added yet</span>
+                                )}
+                            </span>
+                        )}
                     </div>
 
                     <div style={styles.infoRow}>
@@ -90,29 +105,6 @@ const UserProfile = () => {
                         </span>
                     </div>
 
-                    <div style={styles.infoRow}>
-                        <span style={styles.infoLabel}>Property Access</span>
-                        <span style={{
-                            background: userInfo?.propertyAccess ? "#e8f5e9" : "#ffebee",
-                            color: userInfo?.propertyAccess ? "#2e7d32" : "#c62828",
-                            padding: "4px 14px", borderRadius: "20px",
-                            fontSize: "13px", fontWeight: 600,
-                        }}>
-                            {userInfo?.propertyAccess ? "Granted" : "Not Granted"}
-                        </span>
-                    </div>
-
-                    <div style={styles.infoRow}>
-                        <span style={styles.infoLabel}>Request Status</span>
-                        <span style={{
-                            background: s.bg, color: s.color,
-                            padding: "4px 14px", borderRadius: "20px",
-                            fontSize: "13px", fontWeight: 600,
-                        }}>
-                            {userInfo?.requestStatus?.charAt(0).toUpperCase() + userInfo?.requestStatus?.slice(1)}
-                        </span>
-                    </div>
-
                     <hr style={{ border: "none", borderTop: "1px solid #eee", margin: "24px 0" }} />
 
                     {/* Actions */}
@@ -122,13 +114,13 @@ const UserProfile = () => {
                                 <button style={styles.btnSave} onClick={handleSave} disabled={loading}>
                                     {loading ? "Saving..." : "Save Changes"}
                                 </button>
-                                <button style={styles.btnCancel} onClick={() => { setEditing(false); setName(userInfo?.name); }}>
+                                <button style={styles.btnCancel} onClick={handleCancel}>
                                     Cancel
                                 </button>
                             </>
                         ) : (
                             <button style={styles.btnEdit} onClick={() => setEditing(true)}>
-                                ✏️ Edit Name
+                                ✏️ Edit Profile
                             </button>
                         )}
                     </div>
