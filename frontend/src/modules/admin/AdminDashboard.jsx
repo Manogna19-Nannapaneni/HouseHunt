@@ -16,7 +16,7 @@ const AdminDashboard = () => {
                     API.get("/admin/properties"),
                     API.get("/admin/bookings"),
                 ]);
-                const pending = usersRes.data.filter((u) => u.requestStatus === "pending").length;
+                const pending = propsRes.data.filter((p) => p.status === "pending").length;
                 setStats({
                     users: usersRes.data.length,
                     properties: propsRes.data.length,
@@ -34,8 +34,8 @@ const AdminDashboard = () => {
 
     const cards = [
         { icon: "👥", label: "Total Users", value: stats.users, color: "#1a73e8", path: "/admin/users" },
-        { icon: "⏳", label: "Pending Requests", value: stats.pending, color: "#f57c00", path: "/admin/users" },
         { icon: "🏠", label: "Total Properties", value: stats.properties, color: "#2e7d32", path: "/admin/properties" },
+        { icon: "⏳", label: "Pending Review", value: stats.pending, color: "#f57c00", path: "/admin/properties" },
         { icon: "📅", label: "Total Bookings", value: stats.bookings, color: "#6a1b9a", path: "/admin/bookings" },
     ];
 
@@ -44,7 +44,6 @@ const AdminDashboard = () => {
             <Navbar />
             <div style={styles.container}>
 
-                {/* Header */}
                 <div style={styles.banner}>
                     <div>
                         <h2 style={styles.bannerTitle}>Admin Dashboard 🛠️</h2>
@@ -53,7 +52,17 @@ const AdminDashboard = () => {
                     <div style={styles.adminBadge}>Admin</div>
                 </div>
 
-                {/* Stats Cards */}
+                {/* Pending Alert */}
+                {stats.pending > 0 && (
+                    <div style={styles.alertBox} onClick={() => navigate("/admin/properties")}>
+                        <span style={styles.alertIcon}>🔔</span>
+                        <span style={styles.alertText}>
+                            <strong>{stats.pending} propert{stats.pending > 1 ? "ies" : "y"}</strong> waiting for your review!
+                        </span>
+                        <span style={styles.alertBtn}>Review Now →</span>
+                    </div>
+                )}
+
                 <h3 style={styles.sectionTitle}>Overview</h3>
                 {loading ? (
                     <p style={{ color: "#888" }}>Loading stats...</p>
@@ -69,24 +78,26 @@ const AdminDashboard = () => {
                     </div>
                 )}
 
-                {/* Management Sections */}
                 <h3 style={styles.sectionTitle}>Manage</h3>
                 <div style={styles.manageGrid}>
                     <div style={styles.manageCard} onClick={() => navigate("/admin/users")}>
                         <div style={styles.manageIcon}>👥</div>
                         <div>
-                            <h4 style={styles.manageTitle}>Users & Requests</h4>
-                            <p style={styles.manageDesc}>View all users, approve or reject property posting requests</p>
+                            <h4 style={styles.manageTitle}>Users</h4>
+                            <p style={styles.manageDesc}>View and manage all registered users</p>
                         </div>
                         <span style={styles.arrow}>→</span>
                     </div>
 
                     <div style={styles.manageCard} onClick={() => navigate("/admin/properties")}>
                         <div style={styles.manageIcon}>🏠</div>
-                        <div>
+                        <div style={{ flex: 1 }}>
                             <h4 style={styles.manageTitle}>Properties</h4>
-                            <p style={styles.manageDesc}>View all listed properties, delete inappropriate ones</p>
+                            <p style={styles.manageDesc}>Verify and approve or reject property listings</p>
                         </div>
+                        {stats.pending > 0 && (
+                            <span style={styles.pendingBadge}>{stats.pending} pending</span>
+                        )}
                         <span style={styles.arrow}>→</span>
                     </div>
 
@@ -119,6 +130,18 @@ const styles = {
         background: "#1a73e8", padding: "8px 20px",
         borderRadius: "20px", fontWeight: 600, fontSize: "14px",
     },
+    alertBox: {
+        background: "#fff8e1", border: "1px solid #ffe082",
+        borderRadius: "10px", padding: "14px 20px",
+        display: "flex", alignItems: "center", gap: "12px",
+        marginBottom: "28px", cursor: "pointer",
+    },
+    alertIcon: { fontSize: "22px" },
+    alertText: { flex: 1, color: "#f57c00", fontSize: "15px" },
+    alertBtn: {
+        color: "#1a73e8", fontWeight: 700, fontSize: "14px",
+        whiteSpace: "nowrap",
+    },
     sectionTitle: { fontSize: "20px", fontWeight: 700, color: "#1a1a1a", marginBottom: "16px" },
     grid: {
         display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
@@ -141,6 +164,11 @@ const styles = {
     manageIcon: { fontSize: "36px", minWidth: "48px", textAlign: "center" },
     manageTitle: { fontWeight: 700, fontSize: "16px", marginBottom: "4px", color: "#1a1a1a" },
     manageDesc: { color: "#666", fontSize: "14px", margin: 0 },
+    pendingBadge: {
+        background: "#fff8e1", color: "#f57c00",
+        padding: "4px 12px", borderRadius: "20px",
+        fontSize: "13px", fontWeight: 700, whiteSpace: "nowrap",
+    },
     arrow: { marginLeft: "auto", fontSize: "22px", color: "#1a73e8", fontWeight: 700 },
 };
 
