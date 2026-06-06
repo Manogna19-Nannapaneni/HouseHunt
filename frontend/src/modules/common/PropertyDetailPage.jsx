@@ -14,6 +14,9 @@ const PropertyDetailPage = () => {
     const [activeImg, setActiveImg] = useState(0);
     const [showBooking, setShowBooking] = useState(false);
     const [phone, setPhone] = useState("");
+    const [preferredDate, setPreferredDate] = useState("");
+    const [preferredTime, setPreferredTime] = useState("");
+    const [message, setMessage] = useState("");
     const [booking, setBooking] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(false);
 
@@ -47,12 +50,23 @@ const PropertyDetailPage = () => {
     const handleBook = async () => {
         if (!userInfo) { navigate("/login"); return; }
         if (!phone) { toast.error("Please enter your phone number"); return; }
+        if (!preferredDate) { toast.error("Please select a preferred date"); return; }
+        if (!preferredTime) { toast.error("Please select a time slot"); return; }
         setBooking(true);
         try {
-            await API.post("/bookings", { propertyId: id, phone });
-            toast.success("Booking request submitted!");
+            await API.post("/bookings", {
+                propertyId: id,
+                phone,
+                preferredDate,
+                preferredTime,
+                message,
+            });
+            toast.success("Appointment request submitted!");
             setShowBooking(false);
             setPhone("");
+            setPreferredDate("");
+            setPreferredTime("");
+            setMessage("");
         } catch (err) {
             toast.error(err.response?.data?.message || "Booking failed");
         } finally {
@@ -106,9 +120,7 @@ const PropertyDetailPage = () => {
                                             onClick={() => setActiveImg((prev) =>
                                                 prev === 0 ? property.images.length - 1 : prev - 1
                                             )}
-                                        >
-                                            ‹
-                                        </button>
+                                        >‹</button>
                                     )}
                                     {property.images.length > 1 && (
                                         <button
@@ -116,9 +128,7 @@ const PropertyDetailPage = () => {
                                             onClick={() => setActiveImg((prev) =>
                                                 prev === property.images.length - 1 ? 0 : prev + 1
                                             )}
-                                        >
-                                            ›
-                                        </button>
+                                        >›</button>
                                     )}
                                     {property.images.length > 1 && (
                                         <div style={styles.imgCounter}>
@@ -146,9 +156,7 @@ const PropertyDetailPage = () => {
                                         alt={`thumb-${i}`}
                                         style={{
                                             ...styles.thumb,
-                                            border: i === activeImg
-                                                ? "3px solid #1a73e8"
-                                                : "3px solid transparent",
+                                            border: i === activeImg ? "3px solid #1a73e8" : "3px solid transparent",
                                             opacity: i === activeImg ? 1 : 0.6,
                                         }}
                                         onClick={() => setActiveImg(i)}
@@ -180,9 +188,9 @@ const PropertyDetailPage = () => {
                         <div style={styles.btnRow}>
                             <button style={styles.btnBook} onClick={() => {
                                 if (!userInfo) { navigate("/login"); return; }
-                                setShowBooking(true);
+                                setShowBooking(!showBooking);
                             }}>
-                                📅 Book Property
+                                📅 Book Appointment
                             </button>
                             <a href={`tel:${property.contactNumber}`} style={styles.btnContact}>
                                 📞 Call Owner
@@ -193,10 +201,8 @@ const PropertyDetailPage = () => {
                                     background: isWishlisted ? "#ffebee" : "#fff",
                                     color: isWishlisted ? "#c62828" : "#555",
                                     border: "2px solid #ddd",
-                                    borderRadius: "8px",
-                                    fontWeight: 600,
-                                    fontSize: "15px",
-                                    cursor: "pointer",
+                                    borderRadius: "8px", fontWeight: 600,
+                                    fontSize: "15px", cursor: "pointer",
                                 }}
                                 onClick={handleWishlist}
                             >
@@ -204,22 +210,73 @@ const PropertyDetailPage = () => {
                             </button>
                         </div>
 
+                        {/* Booking Form */}
                         {showBooking && (
                             <div style={styles.bookingForm}>
-                                <h4 style={styles.infoTitle}>Confirm Booking</h4>
-                                <p style={{ color: "#666", fontSize: "14px", marginBottom: "12px" }}>
-                                    Enter your phone number to submit a booking request
+                                <h4 style={styles.infoTitle}>📅 Book an Appointment</h4>
+                                <p style={{ color: "#666", fontSize: "14px", marginBottom: "16px" }}>
+                                    Select your preferred visit date and time
                                 </p>
-                                <input
-                                    style={styles.input}
-                                    type="tel"
-                                    placeholder="Your phone number"
-                                    value={phone}
-                                    onChange={(e) => setPhone(e.target.value)}
-                                />
-                                <div style={{ display: "flex", gap: "10px", marginTop: "12px" }}>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>📞 Phone Number</label>
+                                    <input
+                                        style={styles.input}
+                                        type="tel"
+                                        placeholder="Your phone number"
+                                        value={phone}
+                                        onChange={(e) => setPhone(e.target.value)}
+                                    />
+                                </div>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>📅 Preferred Date</label>
+                                    <input
+                                        style={styles.input}
+                                        type="date"
+                                        value={preferredDate}
+                                        min={new Date().toISOString().split("T")[0]}
+                                        onChange={(e) => setPreferredDate(e.target.value)}
+                                    />
+                                </div>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>⏰ Preferred Time Slot</label>
+                                    <div style={styles.timeSlots}>
+                                        {[
+                                            { label: "🌅 Morning", value: "Morning (9AM - 12PM)" },
+                                            { label: "☀️ Afternoon", value: "Afternoon (12PM - 4PM)" },
+                                            { label: "🌆 Evening", value: "Evening (4PM - 7PM)" },
+                                        ].map((slot) => (
+                                            <div
+                                                key={slot.value}
+                                                style={{
+                                                    ...styles.timeSlot,
+                                                    background: preferredTime === slot.value ? "#1a73e8" : "#fff",
+                                                    color: preferredTime === slot.value ? "#fff" : "#333",
+                                                    border: preferredTime === slot.value ? "2px solid #1a73e8" : "2px solid #ddd",
+                                                }}
+                                                onClick={() => setPreferredTime(slot.value)}
+                                            >
+                                                {slot.label}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>📝 Message to Owner (optional)</label>
+                                    <textarea
+                                        style={{ ...styles.input, height: "80px", resize: "vertical" }}
+                                        placeholder="Any specific questions or requests..."
+                                        value={message}
+                                        onChange={(e) => setMessage(e.target.value)}
+                                    />
+                                </div>
+
+                                <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
                                     <button style={styles.btnBook} onClick={handleBook} disabled={booking}>
-                                        {booking ? "Submitting..." : "Confirm Booking"}
+                                        {booking ? "Submitting..." : "Confirm Appointment"}
                                     </button>
                                     <button style={styles.btnCancel} onClick={() => setShowBooking(false)}>
                                         Cancel
@@ -303,9 +360,19 @@ const styles = {
         background: "#fff", borderRadius: "10px", padding: "20px",
         boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
     },
+    formField: { marginBottom: "14px" },
+    formLabel: {
+        display: "block", fontSize: "13px", fontWeight: 600,
+        color: "#555", marginBottom: "6px",
+    },
+    timeSlots: { display: "flex", gap: "10px", flexWrap: "wrap" },
+    timeSlot: {
+        padding: "10px 16px", borderRadius: "8px", cursor: "pointer",
+        fontSize: "14px", fontWeight: 600, transition: "all 0.2s",
+    },
     input: {
         width: "100%", padding: "10px 14px", border: "1px solid #ddd",
-        borderRadius: "8px", fontSize: "14px", boxSizing: "border-box",
+        borderRadius: "8px", fontSize: "14px", boxSizing: "border-box", outline: "none",
     },
     btnCancel: {
         flex: 1, padding: "12px", background: "#f5f5f5", color: "#555",
