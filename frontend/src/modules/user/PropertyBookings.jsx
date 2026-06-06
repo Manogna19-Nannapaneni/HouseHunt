@@ -25,9 +25,14 @@ const PropertyBookings = () => {
         }
     };
 
+    const [replyMap, setReplyMap] = useState({});
+
     const handleStatus = async (id, status) => {
         try {
-            await API.put(`/bookings/${id}/status`, { status });
+            await API.put(`/bookings/${id}/status`, {
+                status,
+                ownerReply: replyMap[id] || "",
+            });
             setBookings(bookings.map((b) =>
                 b._id === id ? { ...b, bookingStatus: status } : b
             ));
@@ -105,7 +110,15 @@ const PropertyBookings = () => {
                                         <p style={styles.detail}>👤 Booked by: <strong>{b.userName}</strong></p>
                                         <p style={styles.detail}>📧 Email: {b.userId?.email}</p>
                                         <p style={styles.detail}>📞 Phone: {b.phone}</p>
-                                        <p style={styles.detail}>🗓 Date: {new Date(b.createdAt).toLocaleDateString()}</p>
+                                        <div style={{
+                                            background: "#f8f9fa", borderRadius: "8px",
+                                            padding: "10px 14px", margin: "8px 0",
+                                        }}>
+                                            <p style={styles.detail}>📅 Date: <strong>{b.preferredDate}</strong></p>
+                                            <p style={styles.detail}>⏰ Time: <strong>{b.preferredTime}</strong></p>
+                                            {b.message && <p style={styles.detail}>📝 Message: {b.message}</p>}
+                                        </div>
+                                        <p style={styles.detail}>🗓 Submitted: {new Date(b.createdAt).toLocaleDateString()}</p>
                                     </div>
                                     <div style={styles.actionWrap}>
                                         <span style={{
@@ -118,16 +131,19 @@ const PropertyBookings = () => {
                                         </span>
                                         {b.bookingStatus === "Pending" && (
                                             <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                                                <button
-                                                    style={styles.btnApprove}
-                                                    onClick={() => handleStatus(b._id, "Approved")}
-                                                >
+                                                <input
+                                                    style={{
+                                                        padding: "7px 10px", border: "1px solid #ddd",
+                                                        borderRadius: "6px", fontSize: "12px", width: "160px",
+                                                    }}
+                                                    placeholder="Reply to user..."
+                                                    value={replyMap[b._id] || ""}
+                                                    onChange={(e) => setReplyMap({ ...replyMap, [b._id]: e.target.value })}
+                                                />
+                                                <button style={styles.btnApprove} onClick={() => handleStatus(b._id, "Approved")}>
                                                     ✅ Approve
                                                 </button>
-                                                <button
-                                                    style={styles.btnReject}
-                                                    onClick={() => handleStatus(b._id, "Rejected")}
-                                                >
+                                                <button style={styles.btnReject} onClick={() => handleStatus(b._id, "Rejected")}>
                                                     ❌ Reject
                                                 </button>
                                             </div>
