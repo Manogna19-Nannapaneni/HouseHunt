@@ -12,33 +12,6 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-// @route PUT /api/admin/users/:id/approve
-const approvePropertyAccess = async (req, res) => {
-  try {
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { propertyAccess: true, requestStatus: "approved" },
-      { new: true }
-    ).select("-password");
-    res.json({ message: "Access approved", user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
-
-// @route PUT /api/admin/users/:id/reject
-const rejectPropertyAccess = async (req, res) => {
-  try {
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { propertyAccess: false, requestStatus: "rejected" },
-      { new: true }
-    ).select("-password");
-    res.json({ message: "Access rejected", user });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
 
 // @route GET /api/admin/properties
 const getAllProperties = async (req, res) => {
