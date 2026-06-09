@@ -1,3 +1,4 @@
+import React from "react";
 import PropertyBookings from "./modules/user/PropertyBookings";
 import AdminDashboard from "./modules/admin/AdminDashboard";
 import HomePage from "./modules/common/HomePage";
@@ -14,7 +15,7 @@ import MyBookings from "./modules/user/MyBookings";
 import UserProfile from "./modules/user/UserProfile";
 import Wishlist from "./modules/user/Wishlist";
 
-import React from "react";
+
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";

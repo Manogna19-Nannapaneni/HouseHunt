@@ -19,7 +19,8 @@ const PropertyDetailPage = () => {
     const [message, setMessage] = useState("");
     const [booking, setBooking] = useState(false);
     const [isWishlisted, setIsWishlisted] = useState(false);
-
+    const [bookedSlots, setBookedSlots] = useState([]);
+    const [selectedDate, setSelectedDate] = useState("");
     useEffect(() => {
         const fetchProperty = async () => {
             try {
@@ -46,7 +47,15 @@ const PropertyDetailPage = () => {
         };
         checkWishlist();
     }, [id, userInfo]);
-
+    useEffect(() => {
+        const fetchBookedSlots = async () => {
+            try {
+                const { data } = await API.get(`/bookings/booked-slots/${id}`);
+                setBookedSlots(data);
+            } catch (err) { }
+        };
+        fetchBookedSlots();
+    }, [id]);
     const handleBook = async () => {
         if (!userInfo) { navigate("/login"); return; }
         if (!phone) { toast.error("Please enter your phone number"); return; }
@@ -236,32 +245,57 @@ const PropertyDetailPage = () => {
                                         type="date"
                                         value={preferredDate}
                                         min={new Date().toISOString().split("T")[0]}
-                                        onChange={(e) => setPreferredDate(e.target.value)}
+                                        onChange={(e) => {
+                                            setPreferredDate(e.target.value);
+                                            setSelectedDate(e.target.value);
+                                            setPreferredTime("");
+                                        }}
                                     />
                                 </div>
 
                                 <div style={styles.formField}>
                                     <label style={styles.formLabel}>⏰ Preferred Time Slot</label>
-                                    <div style={styles.timeSlots}>
-                                        {[
-                                            { label: "🌅 Morning", value: "Morning (9AM - 12PM)" },
-                                            { label: "☀️ Afternoon", value: "Afternoon (12PM - 4PM)" },
-                                            { label: "🌆 Evening", value: "Evening (4PM - 7PM)" },
-                                        ].map((slot) => (
-                                            <div
-                                                key={slot.value}
-                                                style={{
-                                                    ...styles.timeSlot,
-                                                    background: preferredTime === slot.value ? "#1a73e8" : "#fff",
-                                                    color: preferredTime === slot.value ? "#fff" : "#333",
-                                                    border: preferredTime === slot.value ? "2px solid #1a73e8" : "2px solid #ddd",
-                                                }}
-                                                onClick={() => setPreferredTime(slot.value)}
-                                            >
-                                                {slot.label}
-                                            </div>
-                                        ))}
-                                    </div>
+                                    {!selectedDate && (
+                                        <p style={{ color: "#aaa", fontSize: "13px" }}>Please select a date first</p>
+                                    )}
+                                    {selectedDate && (
+                                        <div style={styles.timeSlots}>
+                                            {[
+                                                { label: "🌅 Morning", value: "Morning (9AM - 12PM)" },
+                                                { label: "☀️ Afternoon", value: "Afternoon (12PM - 4PM)" },
+                                                { label: "🌆 Evening", value: "Evening (4PM - 7PM)" },
+                                            ].map((slot) => {
+                                                const isBooked = bookedSlots.some(
+                                                    (b) => b.preferredDate === selectedDate && b.preferredTime === slot.value
+                                                );
+                                                return (
+                                                    <div
+                                                        key={slot.value}
+                                                        style={{
+                                                            ...styles.timeSlot,
+                                                            background: isBooked ? "#f5f5f5" :
+                                                                preferredTime === slot.value ? "#1a73e8" : "#fff",
+                                                            color: isBooked ? "#bbb" :
+                                                                preferredTime === slot.value ? "#fff" : "#333",
+                                                            border: isBooked ? "2px solid #eee" :
+                                                                preferredTime === slot.value ? "2px solid #1a73e8" : "2px solid #ddd",
+                                                            cursor: isBooked ? "not-allowed" : "pointer",
+                                                            position: "relative",
+                                                        }}
+                                                        onClick={() => !isBooked && setPreferredTime(slot.value)}
+                                                    >
+                                                        {slot.label}
+                                                        {isBooked && (
+                                                            <span style={{
+                                                                display: "block", fontSize: "10px",
+                                                                color: "#e53935", fontWeight: 700,
+                                                            }}>Booked</span>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div style={styles.formField}>
