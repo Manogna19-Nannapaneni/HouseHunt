@@ -11,7 +11,7 @@ const { protect } = require("../middlewares/authMiddleware");
 
 router.get("/profile", protect, getProfile);
 router.put("/profile", protect, updateProfile);
-router.post("/request-access", protect, requestPropertyAccess);
+
 router.post("/wishlist/:propertyId", protect, toggleWishlist);
 router.get("/wishlist", protect, getWishlist);
 
