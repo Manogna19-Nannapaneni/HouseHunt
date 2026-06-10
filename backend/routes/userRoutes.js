@@ -3,7 +3,6 @@ const router = express.Router();
 const {
   getProfile,
   updateProfile,
-  requestPropertyAccess,
   toggleWishlist,
   getWishlist,
 } = require("../controllers/userController");
@@ -11,7 +10,6 @@ const { protect } = require("../middlewares/authMiddleware");
 
 router.get("/profile", protect, getProfile);
 router.put("/profile", protect, updateProfile);
-
 router.post("/wishlist/:propertyId", protect, toggleWishlist);
 router.get("/wishlist", protect, getWishlist);
 
