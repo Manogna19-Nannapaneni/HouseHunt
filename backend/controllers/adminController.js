@@ -12,6 +12,7 @@ const getAllUsers = async (req, res) => {
   }
 };
 
+
 // @route GET /api/admin/properties
 const getAllProperties = async (req, res) => {
   try {
