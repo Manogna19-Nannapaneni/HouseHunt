@@ -68,8 +68,6 @@ const getAllBookings = async (req, res) => {
 
 module.exports = {
   getAllUsers,
-  approvePropertyAccess,
-  rejectPropertyAccess,
   getAllProperties,
   approveProperty,
   rejectProperty,

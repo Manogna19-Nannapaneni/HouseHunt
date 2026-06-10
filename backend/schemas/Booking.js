@@ -6,8 +6,8 @@ const bookingSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     userName: { type: String, required: true },
     phone: { type: String, required: true },
-    preferredDate: { type: String, required: true },
-    preferredTime: { type: String, required: true },
+    preferredDate: { type: String, default: "N/A" },
+    preferredTime: { type: String, default: "N/A" },
     message: { type: String, default: "" },
     ownerReply: { type: String, default: "" },
     bookingStatus: {

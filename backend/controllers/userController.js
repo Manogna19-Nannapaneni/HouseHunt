@@ -20,14 +20,11 @@ const updateProfile = async (req, res) => {
   }
 };
 
-
-
 // @route POST /api/users/wishlist/:propertyId
 const toggleWishlist = async (req, res) => {
   try {
     const user = await User.findById(req.user._id);
     const propertyId = req.params.propertyId;
-
     const index = user.wishlist.indexOf(propertyId);
     if (index === -1) {
       user.wishlist.push(propertyId);
@@ -59,7 +56,6 @@ const getWishlist = async (req, res) => {
 module.exports = {
   getProfile,
   updateProfile,
-  requestPropertyAccess,
   toggleWishlist,
   getWishlist,
 };
