@@ -6,6 +6,9 @@ import API from "../../utils/api";
 const PropertyListPage = () => {
     const [properties, setProperties] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [total, setTotal] = useState(0);
     const [searchParams] = useSearchParams();
     const navigate = useNavigate();
 
@@ -18,10 +21,10 @@ const PropertyListPage = () => {
     });
 
     useEffect(() => {
-        fetchProperties();
+        fetchProperties(filters, 1);
     }, []);
 
-    const fetchProperties = async (f = filters) => {
+    const fetchProperties = async (f = filters, page = currentPage) => {
         setLoading(true);
         try {
             const params = new URLSearchParams();
@@ -30,8 +33,14 @@ const PropertyListPage = () => {
             if (f.location) params.append("location", f.location);
             if (f.minPrice) params.append("minPrice", f.minPrice);
             if (f.maxPrice) params.append("maxPrice", f.maxPrice);
+            params.append("page", page);
+            params.append("limit", 9);
+
             const { data } = await API.get(`/properties?${params.toString()}`);
-            setProperties(data);
+            setProperties(data.properties || []);
+            setCurrentPage(data.currentPage || 1);
+            setTotalPages(data.totalPages || 1);
+            setTotal(data.total || 0);
         } catch (err) {
             console.error(err);
         } finally {
@@ -42,18 +51,27 @@ const PropertyListPage = () => {
     const handleFilterChange = (e) =>
         setFilters({ ...filters, [e.target.name]: e.target.value });
 
-    const handleSearch = () => fetchProperties(filters);
+    const handleSearch = () => {
+        setCurrentPage(1);
+        fetchProperties(filters, 1);
+    };
 
     const handleReset = () => {
         const reset = { propertyType: "", propertyAdType: "", location: "", minPrice: "", maxPrice: "" };
         setFilters(reset);
-        fetchProperties(reset);
+        setCurrentPage(1);
+        fetchProperties(reset, 1);
+    };
+
+    const handlePageChange = (page) => {
+        setCurrentPage(page);
+        fetchProperties(filters, page);
+        window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     return (
         <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
             <Navbar />
-
             <div style={styles.container}>
                 <h2 style={styles.pageTitle}>Browse Properties</h2>
 
@@ -119,45 +137,113 @@ const PropertyListPage = () => {
 
                 {/* Results Count */}
                 <p style={styles.resultCount}>
-                    {loading ? "Searching..." : `${properties.length} properties found`}
+                    {loading ? "Searching..." : `${total} properties found`}
                 </p>
 
                 {/* Property Grid */}
                 {loading ? (
-                    <p style={{ textAlign: "center", color: "#888", marginTop: "40px" }}>Loading properties...</p>
+                    <div style={styles.grid}>
+                        {[1, 2, 3, 4, 5, 6].map((i) => (
+                            <div key={i} style={styles.skeleton}>
+                                <div style={styles.skeletonImg} />
+                                <div style={styles.skeletonBody}>
+                                    <div style={styles.skeletonLine} />
+                                    <div style={{ ...styles.skeletonLine, width: "60%" }} />
+                                    <div style={{ ...styles.skeletonLine, width: "40%" }} />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
                 ) : properties.length === 0 ? (
                     <div style={styles.empty}>
                         <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏠</div>
                         <p>No properties found. Try adjusting your filters.</p>
                     </div>
                 ) : (
-                    <div style={styles.grid}>
-                        {properties.map((p) => (
-                            <div key={p._id} style={styles.card}>
-                                <div style={styles.imgWrap}>
-                                    {p.images?.length > 0 ? (
-                                        <img src={p.images[0].imageUrl} alt="property" style={styles.img} />
-                                    ) : (
-                                        <div style={styles.noImg}>🏠</div>
-                                    )}
-                                    <span style={{
-                                        ...styles.adBadge,
-                                        background: p.propertyAdType === "Rent" ? "#1a73e8" : "#2e7d32",
-                                    }}>
-                                        {p.propertyAdType}
-                                    </span>
+                    <>
+                        <div style={styles.grid}>
+                            {properties.map((p) => (
+                                <div key={p._id} style={styles.card}>
+                                    <div style={styles.imgWrap}>
+                                        {p.images?.length > 0 ? (
+                                            <img src={p.images[0].imageUrl} alt="property" style={styles.img} />
+                                        ) : (
+                                            <div style={styles.noImg}>🏠</div>
+                                        )}
+                                        <span style={{
+                                            ...styles.adBadge,
+                                            background: p.propertyAdType === "Rent" ? "#1a73e8" : "#2e7d32",
+                                        }}>
+                                            {p.propertyAdType}
+                                        </span>
+                                    </div>
+                                    <div style={styles.cardBody}>
+                                        <span style={styles.typeBadge}>{p.propertyType}</span>
+                                        <h4 style={styles.address}>{p.propertyAddress}</h4>
+                                        <p style={styles.price}>₹ {p.propertyAmt?.toLocaleString()}</p>
+                                        <button
+                                            style={styles.btnView}
+                                            onClick={() => navigate(`/properties/${p._id}`)}
+                                        >
+                                            View Details →
+                                        </button>
+                                    </div>
                                 </div>
-                                <div style={styles.cardBody}>
-                                    <span style={styles.typeBadge}>{p.propertyType}</span>
-                                    <h4 style={styles.address}>{p.propertyAddress}</h4>
-                                    <p style={styles.price}>₹ {p.propertyAmt?.toLocaleString()}</p>
-                                    <button style={styles.btnView} onClick={() => navigate(`/properties/${p._id}`)}>
-                                        View Details →
+                            ))}
+                        </div>
+
+                        {/* Pagination */}
+                        {totalPages > 1 && (
+                            <div style={styles.pagination}>
+                                <button
+                                    style={{
+                                        ...styles.pageBtn,
+                                        opacity: currentPage === 1 ? 0.4 : 1,
+                                        cursor: currentPage === 1 ? "not-allowed" : "pointer",
+                                    }}
+                                    onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
+                                    disabled={currentPage === 1}
+                                >
+                                    ← Prev
+                                </button>
+
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                                    <button
+                                        key={page}
+                                        style={{
+                                            ...styles.pageBtn,
+                                            background: page === currentPage ? "#1a73e8" : "#fff",
+                                            color: page === currentPage ? "#fff" : "#333",
+                                            border: page === currentPage ? "2px solid #1a73e8" : "2px solid #ddd",
+                                            fontWeight: page === currentPage ? 700 : 500,
+                                        }}
+                                        onClick={() => handlePageChange(page)}
+                                    >
+                                        {page}
                                     </button>
-                                </div>
+                                ))}
+
+                                <button
+                                    style={{
+                                        ...styles.pageBtn,
+                                        opacity: currentPage === totalPages ? 0.4 : 1,
+                                        cursor: currentPage === totalPages ? "not-allowed" : "pointer",
+                                    }}
+                                    onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
+                                    disabled={currentPage === totalPages}
+                                >
+                                    Next →
+                                </button>
                             </div>
-                        ))}
-                    </div>
+                        )}
+
+                        {/* Page Info */}
+                        {totalPages > 1 && (
+                            <p style={styles.pageInfo}>
+                                Page {currentPage} of {totalPages} — showing {properties.length} of {total} properties
+                            </p>
+                        )}
+                    </>
                 )}
             </div>
         </div>
@@ -194,6 +280,21 @@ const styles = {
     },
     resultCount: { color: "#666", fontSize: "14px", marginBottom: "20px" },
     grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "24px" },
+    skeleton: {
+        background: "#fff", borderRadius: "12px",
+        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflow: "hidden",
+    },
+    skeletonImg: {
+        height: "190px",
+        background: "linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%)",
+        backgroundSize: "200% 100%",
+    },
+    skeletonBody: { padding: "16px" },
+    skeletonLine: {
+        height: "14px", borderRadius: "4px", marginBottom: "10px", width: "100%",
+        background: "linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%)",
+        backgroundSize: "200% 100%",
+    },
     card: {
         background: "#fff", borderRadius: "12px",
         boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflow: "hidden",
@@ -218,6 +319,18 @@ const styles = {
         width: "100%", padding: "10px", background: "#1a73e8", color: "#fff",
         border: "none", borderRadius: "8px", fontWeight: 600,
         fontSize: "14px", cursor: "pointer",
+    },
+    pagination: {
+        display: "flex", justifyContent: "center", alignItems: "center",
+        gap: "8px", marginTop: "36px", flexWrap: "wrap",
+    },
+    pageBtn: {
+        padding: "10px 16px", background: "#fff", color: "#333",
+        border: "2px solid #ddd", borderRadius: "8px", fontWeight: 500,
+        fontSize: "14px", cursor: "pointer", minWidth: "44px",
+    },
+    pageInfo: {
+        textAlign: "center", color: "#888", fontSize: "13px", marginTop: "12px",
     },
     empty: {
         textAlign: "center", padding: "60px", color: "#888",
