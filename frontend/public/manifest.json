@@ -1,24 +1,11 @@
 {
-    "short_name": "HouseHunt",
-    "name": "HouseHunt - Find Your Dream Property",
-    "description": "Browse, list and book properties for rent and sale",
-    "icons": [
-        {
-            "src": "android-chrome-192x192.png",
-            "type": "image/png",
-            "sizes": "192x192",
-            "purpose": "any maskable"
-        },
-        {
-            "src": "android-chrome-512x512.png",
-            "type": "image/png",
-            "sizes": "512x512",
-            "purpose": "any maskable"
-        }
-    ],
-    "start_url": "/",
-    "display": "standalone",
-    "theme_color": "#1a73e8",
-    "background_color": "#f0f4f8",
-    "orientation": "portrait"
+  "short_name": "HouseHunt",
+  "name": "HouseHunt - Find Your Dream Property",
+  "description": "Browse, list and book properties for rent and sale",
+  "icons": [],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#1a73e8",
+  "background_color": "#f0f4f8",
+  "orientation": "portrait"
 }
