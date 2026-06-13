@@ -1,340 +1,405 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 import Navbar from "../../components/Navbar";
 import API from "../../utils/api";
+import { useAuth } from "../../context/AuthContext";
 
-const PropertyListPage = () => {
-    const [properties, setProperties] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const [total, setTotal] = useState(0);
-    const [searchParams] = useSearchParams();
+const PropertyDetailPage = () => {
+    const { id } = useParams();
     const navigate = useNavigate();
-
-    const [filters, setFilters] = useState({
-        propertyType: searchParams.get("propertyType") || "",
-        propertyAdType: searchParams.get("type") || "",
-        location: searchParams.get("location") || "",
-        minPrice: "",
-        maxPrice: "",
-    });
+    const { userInfo } = useAuth();
+    const [property, setProperty] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [activeImg, setActiveImg] = useState(0);
+    const [showBooking, setShowBooking] = useState(false);
+    const [phone, setPhone] = useState("");
+    const [preferredDate, setPreferredDate] = useState("");
+    const [preferredTime, setPreferredTime] = useState("");
+    const [message, setMessage] = useState("");
+    const [booking, setBooking] = useState(false);
+    const [isWishlisted, setIsWishlisted] = useState(false);
+    const [bookedSlots, setBookedSlots] = useState([]);
+    const [selectedDate, setSelectedDate] = useState("");
 
     useEffect(() => {
-        fetchProperties(filters, 1);
-    }, []);
+        const fetchProperty = async () => {
+            try {
+                const { data } = await API.get(`/properties/${id}`);
+                setProperty(data);
+            } catch (err) {
+                toast.error("Property not found");
+                navigate("/properties");
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchProperty();
+    }, [id]);
 
-    const fetchProperties = async (f = filters, page = currentPage) => {
-        setLoading(true);
+    useEffect(() => {
+        const checkWishlist = async () => {
+            if (!userInfo) return;
+            try {
+                const { data } = await API.get("/users/wishlist");
+                setIsWishlisted(data.some((p) => p._id === id));
+            } catch (err) { }
+        };
+        checkWishlist();
+    }, [id, userInfo]);
+
+    useEffect(() => {
+        const fetchBookedSlots = async () => {
+            try {
+                const { data } = await API.get(`/bookings/booked-slots/${id}`);
+                setBookedSlots(data);
+            } catch (err) { }
+        };
+        fetchBookedSlots();
+    }, [id]);
+
+    const handleBook = async () => {
+        if (!userInfo) { navigate("/login"); return; }
+        if (!phone) { toast.error("Please enter your phone number"); return; }
+        if (!preferredDate) { toast.error("Please select a preferred date"); return; }
+        if (!preferredTime) { toast.error("Please select a time slot"); return; }
+        setBooking(true);
         try {
-            const params = new URLSearchParams();
-            if (f.propertyType) params.append("propertyType", f.propertyType);
-            if (f.propertyAdType) params.append("propertyAdType", f.propertyAdType);
-            if (f.location) params.append("location", f.location);
-            if (f.minPrice) params.append("minPrice", f.minPrice);
-            if (f.maxPrice) params.append("maxPrice", f.maxPrice);
-            params.append("page", page);
-            params.append("limit", 9);
-
-            const { data } = await API.get(`/properties?${params.toString()}`);
-            setProperties(data.properties);
-            setCurrentPage(data.currentPage);
-            setTotalPages(data.totalPages);
-            setTotal(data.total);
+            await API.post("/bookings", { propertyId: id, phone, preferredDate, preferredTime, message });
+            toast.success("Appointment request submitted!");
+            setShowBooking(false);
+            setPhone(""); setPreferredDate(""); setPreferredTime(""); setMessage("");
         } catch (err) {
-            console.error(err);
+            toast.error(err.response?.data?.message || "Booking failed");
         } finally {
-            setLoading(false);
+            setBooking(false);
         }
     };
 
-    const handleFilterChange = (e) =>
-        setFilters({ ...filters, [e.target.name]: e.target.value });
-
-    const handleSearch = () => {
-        setCurrentPage(1);
-        fetchProperties(filters, 1);
+    const handleWishlist = async () => {
+        if (!userInfo) { navigate("/login"); return; }
+        try {
+            await API.post(`/users/wishlist/${id}`);
+            setIsWishlisted(!isWishlisted);
+            toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist!");
+        } catch (err) {
+            toast.error("Failed to update wishlist");
+        }
     };
 
-    const handleReset = () => {
-        const reset = { propertyType: "", propertyAdType: "", location: "", minPrice: "", maxPrice: "" };
-        setFilters(reset);
-        setCurrentPage(1);
-        fetchProperties(reset, 1);
-    };
+    if (loading) return (
+        <div style={{ fontFamily: "'Inter', sans-serif" }}>
+            <Navbar />
+            <div style={{ textAlign: "center", marginTop: "80px", color: "#8A8A8A" }}>Loading property...</div>
+        </div>
+    );
 
-    const handlePageChange = (page) => {
-        setCurrentPage(page);
-        fetchProperties(filters, page);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    };
+    if (!property) return null;
+
+    const timeSlots = [
+        { label: "🌅 Morning", value: "Morning (9AM - 12PM)" },
+        { label: "☀️ Afternoon", value: "Afternoon (12PM - 4PM)" },
+        { label: "🌆 Evening", value: "Evening (4PM - 7PM)" },
+    ];
 
     return (
-        <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
+        <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2", minHeight: "100vh" }}>
             <Navbar />
-            <div style={styles.container}>
-                <h2 style={styles.pageTitle}>Browse Properties</h2>
 
-                {/* Filters */}
-                <div style={styles.filterBox}>
-                    <div style={styles.filterGrid}>
-                        <div style={styles.filterField}>
-                            <label style={styles.label}>Location</label>
-                            <input
-                                style={styles.input}
-                                name="location"
-                                placeholder="City or area..."
-                                value={filters.location}
-                                onChange={handleFilterChange}
-                            />
+            {/* Breadcrumb */}
+            <div style={styles.breadcrumb}>
+                <button style={styles.breadcrumbBtn} onClick={() => navigate("/properties")}>
+                    ← Back to Properties
+                </button>
+                <span style={styles.breadcrumbSep}>/</span>
+                <span style={styles.breadcrumbCurrent}>{property.propertyType}</span>
+            </div>
+
+            <div style={styles.container}>
+                <div style={styles.layout}>
+
+                    {/* Left - Images */}
+                    <div>
+                        <div style={styles.mainImgWrap}>
+                            {property.images?.length > 0 ? (
+                                <>
+                                    <img src={property.images[activeImg]?.imageUrl} alt="property" style={styles.mainImg} />
+                                    {property.images.length > 1 && (
+                                        <>
+                                            <button style={styles.arrowLeft} onClick={() => setActiveImg((p) => p === 0 ? property.images.length - 1 : p - 1)}>‹</button>
+                                            <button style={styles.arrowRight} onClick={() => setActiveImg((p) => p === property.images.length - 1 ? 0 : p + 1)}>›</button>
+                                            <div style={styles.imgCounter}>{activeImg + 1} / {property.images.length}</div>
+                                        </>
+                                    )}
+                                </>
+                            ) : (
+                                <div style={styles.noImg}>🏠</div>
+                            )}
+                            <div style={{
+                                ...styles.adBadge,
+                                background: property.propertyAdType === "Rent" ? "#1B3A6B" : "#2E7D32",
+                            }}>
+                                For {property.propertyAdType}
+                            </div>
                         </div>
-                        <div style={styles.filterField}>
-                            <label style={styles.label}>Property Type</label>
-                            <select style={styles.input} name="propertyType" value={filters.propertyType} onChange={handleFilterChange}>
-                                <option value="">All Types</option>
-                                <option>House</option>
-                                <option>Apartment</option>
-                                <option>Villa</option>
-                                <option>Commercial</option>
-                            </select>
-                        </div>
-                        <div style={styles.filterField}>
-                            <label style={styles.label}>Listing Type</label>
-                            <select style={styles.input} name="propertyAdType" value={filters.propertyAdType} onChange={handleFilterChange}>
-                                <option value="">Rent & Sale</option>
-                                <option>Rent</option>
-                                <option>Sale</option>
-                            </select>
-                        </div>
-                        <div style={styles.filterField}>
-                            <label style={styles.label}>Min Price (₹)</label>
-                            <input
-                                style={styles.input}
-                                name="minPrice"
-                                type="number"
-                                placeholder="0"
-                                value={filters.minPrice}
-                                onChange={handleFilterChange}
-                            />
-                        </div>
-                        <div style={styles.filterField}>
-                            <label style={styles.label}>Max Price (₹)</label>
-                            <input
-                                style={styles.input}
-                                name="maxPrice"
-                                type="number"
-                                placeholder="Any"
-                                value={filters.maxPrice}
-                                onChange={handleFilterChange}
-                            />
-                        </div>
+
+                        {property.images?.length > 1 && (
+                            <div style={styles.thumbRow}>
+                                {property.images.map((img, i) => (
+                                    <img
+                                        key={i} src={img.imageUrl} alt={`thumb-${i}`}
+                                        style={{
+                                            ...styles.thumb,
+                                            border: i === activeImg ? "3px solid #C9A84C" : "3px solid transparent",
+                                            opacity: i === activeImg ? 1 : 0.6,
+                                        }}
+                                        onClick={() => setActiveImg(i)}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </div>
-                    <div style={styles.filterActions}>
-                        <button style={styles.btnSearch} onClick={handleSearch}>Search</button>
-                        <button style={styles.btnReset} onClick={handleReset}>Reset</button>
+
+                    {/* Right - Details */}
+                    <div>
+                        <div style={styles.detailCard}>
+                            <div style={styles.typeBadgeWrap}>
+                                <span style={styles.typeBadge}>{property.propertyType}</span>
+                                <button style={{
+                                    ...styles.wishlistBtn,
+                                    background: isWishlisted ? "#FFF0F0" : "#F8F6F2",
+                                    color: isWishlisted ? "#C62828" : "#8A8A8A",
+                                }} onClick={handleWishlist}>
+                                    {isWishlisted ? "❤️ Saved" : "🤍 Save"}
+                                </button>
+                            </div>
+
+                            <h2 style={styles.address}>{property.propertyAddress}</h2>
+                            <div style={styles.goldBar} />
+                            <p style={styles.price}>₹ {property.propertyAmt?.toLocaleString()}</p>
+
+                            {property.additionalInfo && (
+                                <div style={styles.infoSection}>
+                                    <h4 style={styles.infoTitle}>About this Property</h4>
+                                    <p style={styles.infoText}>{property.additionalInfo}</p>
+                                </div>
+                            )}
+
+                            <div style={styles.contactSection}>
+                                <h4 style={styles.infoTitle}>Contact Information</h4>
+                                <div style={styles.contactRow}>
+                                    <div style={styles.contactItem}>
+                                        <span style={styles.contactIcon}>👤</span>
+                                        <div>
+                                            <div style={styles.contactLabel}>Owner</div>
+                                            <div style={styles.contactValue}>{property.ownerName}</div>
+                                        </div>
+                                    </div>
+                                    <div style={styles.contactItem}>
+                                        <span style={styles.contactIcon}>📞</span>
+                                        <div>
+                                            <div style={styles.contactLabel}>Phone</div>
+                                            <div style={styles.contactValue}>{property.contactNumber}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style={styles.actionBtns}>
+                                <button style={styles.btnBook} onClick={() => { if (!userInfo) { navigate("/login"); return; } setShowBooking(!showBooking); }}>
+                                    📅 Book Appointment
+                                </button>
+                                <a href={`tel:${property.contactNumber}`} style={styles.btnCall}>
+                                    📞 Call Owner
+                                </a>
+                            </div>
+                        </div>
+
+                        {/* Booking Form */}
+                        {showBooking && (
+                            <div style={styles.bookingCard}>
+                                <h4 style={styles.bookingTitle}>📅 Schedule a Visit</h4>
+                                <div style={styles.goldBarSmall} />
+                                <p style={styles.bookingSubtitle}>Choose your preferred date and time for a property visit</p>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>PHONE NUMBER</label>
+                                    <input style={styles.formInput} type="tel" placeholder="Your phone number" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                                </div>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>PREFERRED DATE</label>
+                                    <input
+                                        style={styles.formInput} type="date"
+                                        value={preferredDate}
+                                        min={new Date().toISOString().split("T")[0]}
+                                        onChange={(e) => { setPreferredDate(e.target.value); setSelectedDate(e.target.value); setPreferredTime(""); }}
+                                    />
+                                </div>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>TIME SLOT</label>
+                                    {!selectedDate ? (
+                                        <p style={{ color: "#8A8A8A", fontSize: "13px" }}>Please select a date first</p>
+                                    ) : (
+                                        <div style={styles.timeSlots}>
+                                            {timeSlots.map((slot) => {
+                                                const isBooked = bookedSlots.some((b) => b.preferredDate === selectedDate && b.preferredTime === slot.value);
+                                                return (
+                                                    <div
+                                                        key={slot.value}
+                                                        style={{
+                                                            ...styles.timeSlot,
+                                                            background: isBooked ? "#F5F5F5" : preferredTime === slot.value ? "#1B3A6B" : "#fff",
+                                                            color: isBooked ? "#ccc" : preferredTime === slot.value ? "#fff" : "#2C2C2C",
+                                                            border: isBooked ? "2px solid #eee" : preferredTime === slot.value ? "2px solid #1B3A6B" : "2px solid #E8E4DD",
+                                                            cursor: isBooked ? "not-allowed" : "pointer",
+                                                        }}
+                                                        onClick={() => !isBooked && setPreferredTime(slot.value)}
+                                                    >
+                                                        {slot.label}
+                                                        {isBooked && <div style={{ fontSize: "10px", color: "#e53935", fontWeight: 700 }}>Booked</div>}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div style={styles.formField}>
+                                    <label style={styles.formLabel}>MESSAGE (OPTIONAL)</label>
+                                    <textarea style={{ ...styles.formInput, height: "80px", resize: "vertical" }} placeholder="Any specific questions..." value={message} onChange={(e) => setMessage(e.target.value)} />
+                                </div>
+
+                                <div style={{ display: "flex", gap: "12px" }}>
+                                    <button style={styles.btnConfirm} onClick={handleBook} disabled={booking}>
+                                        {booking ? "Submitting..." : "Confirm Appointment"}
+                                    </button>
+                                    <button style={styles.btnCancelBook} onClick={() => setShowBooking(false)}>
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
-
-                {/* Results Count */}
-                <p style={styles.resultCount}>
-                    {loading ? "Searching..." : `${total} properties found`}
-                </p>
-
-                {/* Property Grid */}
-                {loading ? (
-                    <div style={styles.loadingGrid}>
-                        {[1, 2, 3, 4, 5, 6].map((i) => (
-                            <div key={i} style={styles.skeleton}>
-                                <div style={styles.skeletonImg} />
-                                <div style={styles.skeletonBody}>
-                                    <div style={styles.skeletonLine} />
-                                    <div style={{ ...styles.skeletonLine, width: "60%" }} />
-                                    <div style={{ ...styles.skeletonLine, width: "40%" }} />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                ) : properties.length === 0 ? (
-                    <div style={styles.empty}>
-                        <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏠</div>
-                        <p>No properties found. Try adjusting your filters.</p>
-                    </div>
-                ) : (
-                    <>
-                        <div style={styles.grid}>
-                            {properties.map((p) => (
-                                <div key={p._id} style={styles.card}>
-                                    <div style={styles.imgWrap}>
-                                        {p.images?.length > 0 ? (
-                                            <img src={p.images[0].imageUrl} alt="property" style={styles.img} />
-                                        ) : (
-                                            <div style={styles.noImg}>🏠</div>
-                                        )}
-                                        <span style={{
-                                            ...styles.adBadge,
-                                            background: p.propertyAdType === "Rent" ? "#1a73e8" : "#2e7d32",
-                                        }}>
-                                            {p.propertyAdType}
-                                        </span>
-                                    </div>
-                                    <div style={styles.cardBody}>
-                                        <span style={styles.typeBadge}>{p.propertyType}</span>
-                                        <h4 style={styles.address}>{p.propertyAddress}</h4>
-                                        <p style={styles.price}>₹ {p.propertyAmt?.toLocaleString()}</p>
-                                        <button style={styles.btnView} onClick={() => navigate(`/properties/${p._id}`)}>
-                                            View Details →
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Pagination */}
-                        {totalPages > 1 && (
-                            <div style={styles.pagination}>
-                                <button
-                                    style={{
-                                        ...styles.pageBtn,
-                                        opacity: currentPage === 1 ? 0.4 : 1,
-                                        cursor: currentPage === 1 ? "not-allowed" : "pointer",
-                                    }}
-                                    onClick={() => currentPage > 1 && handlePageChange(currentPage - 1)}
-                                    disabled={currentPage === 1}
-                                >
-                                    ← Prev
-                                </button>
-
-                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                                    <button
-                                        key={page}
-                                        style={{
-                                            ...styles.pageBtn,
-                                            background: page === currentPage ? "#1a73e8" : "#fff",
-                                            color: page === currentPage ? "#fff" : "#333",
-                                            border: page === currentPage ? "2px solid #1a73e8" : "2px solid #ddd",
-                                            fontWeight: page === currentPage ? 700 : 500,
-                                        }}
-                                        onClick={() => handlePageChange(page)}
-                                    >
-                                        {page}
-                                    </button>
-                                ))}
-
-                                <button
-                                    style={{
-                                        ...styles.pageBtn,
-                                        opacity: currentPage === totalPages ? 0.4 : 1,
-                                        cursor: currentPage === totalPages ? "not-allowed" : "pointer",
-                                    }}
-                                    onClick={() => currentPage < totalPages && handlePageChange(currentPage + 1)}
-                                    disabled={currentPage === totalPages}
-                                >
-                                    Next →
-                                </button>
-                            </div>
-                        )}
-
-                        {/* Page Info */}
-                        {totalPages > 1 && (
-                            <p style={styles.pageInfo}>
-                                Page {currentPage} of {totalPages} — showing {properties.length} of {total} properties
-                            </p>
-                        )}
-                    </>
-                )}
             </div>
         </div>
     );
 };
 
 const styles = {
-    container: { maxWidth: "1100px", margin: "0 auto", padding: "40px 20px" },
-    pageTitle: { fontSize: "26px", fontWeight: 700, color: "#1a1a1a", marginBottom: "24px" },
-    filterBox: {
-        background: "#fff", borderRadius: "12px", padding: "24px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", marginBottom: "28px",
+    breadcrumb: {
+        background: "#fff", padding: "14px 40px",
+        display: "flex", alignItems: "center", gap: "10px",
+        borderBottom: "1px solid #F0EDE8",
     },
-    filterGrid: {
-        display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-        gap: "16px", marginBottom: "16px",
+    breadcrumbBtn: { background: "none", border: "none", color: "#1B3A6B", fontWeight: 600, fontSize: "14px", cursor: "pointer", padding: 0 },
+    breadcrumbSep: { color: "#C9A84C" },
+    breadcrumbCurrent: { color: "#8A8A8A", fontSize: "14px" },
+    container: { maxWidth: "1200px", margin: "0 auto", padding: "40px 20px" },
+    layout: { display: "grid", gridTemplateColumns: "1.1fr 0.9fr", gap: "40px" },
+    mainImgWrap: { position: "relative", borderRadius: "16px", overflow: "hidden", height: "380px", background: "#F0EDE8", marginBottom: "12px" },
+    mainImg: { width: "100%", height: "100%", objectFit: "cover" },
+    noImg: { display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontSize: "64px" },
+    arrowLeft: {
+        position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)",
+        background: "rgba(27,58,107,0.7)", color: "#fff", border: "none",
+        borderRadius: "50%", width: "44px", height: "44px", fontSize: "24px",
+        cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2,
     },
-    filterField: { display: "flex", flexDirection: "column" },
-    label: { fontSize: "13px", fontWeight: 600, color: "#555", marginBottom: "6px" },
-    input: {
-        padding: "10px 12px", border: "1px solid #ddd", borderRadius: "8px",
-        fontSize: "14px", outline: "none", color: "#333",
+    arrowRight: {
+        position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)",
+        background: "rgba(27,58,107,0.7)", color: "#fff", border: "none",
+        borderRadius: "50%", width: "44px", height: "44px", fontSize: "24px",
+        cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2,
     },
-    filterActions: { display: "flex", gap: "12px" },
-    btnSearch: {
-        padding: "10px 28px", background: "#1a73e8", color: "#fff",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
+    imgCounter: {
+        position: "absolute", bottom: "14px", right: "14px",
+        background: "rgba(27,58,107,0.8)", color: "#fff",
+        padding: "4px 14px", borderRadius: "100px", fontSize: "13px", fontWeight: 600,
     },
-    btnReset: {
-        padding: "10px 28px", background: "#f5f5f5", color: "#555",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
-    },
-    resultCount: { color: "#666", fontSize: "14px", marginBottom: "20px" },
-    grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "24px" },
-    loadingGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "24px" },
-    skeleton: {
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflow: "hidden",
-    },
-    skeletonImg: {
-        height: "190px",
-        background: "linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%)",
-        backgroundSize: "200% 100%",
-        animation: "shimmer 1.5s infinite",
-    },
-    skeletonBody: { padding: "16px" },
-    skeletonLine: {
-        height: "14px", borderRadius: "4px", marginBottom: "10px",
-        background: "linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%)",
-        backgroundSize: "200% 100%",
-    },
-    card: {
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflow: "hidden",
-    },
-    imgWrap: { position: "relative", height: "190px", background: "#f5f5f5" },
-    img: { width: "100%", height: "100%", objectFit: "cover" },
-    noImg: { display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontSize: "52px" },
     adBadge: {
-        position: "absolute", top: "12px", right: "12px",
-        color: "#fff", padding: "4px 12px", borderRadius: "20px",
-        fontSize: "12px", fontWeight: 700,
+        position: "absolute", top: "16px", left: "16px",
+        color: "#fff", padding: "6px 16px", borderRadius: "100px",
+        fontSize: "13px", fontWeight: 700,
     },
-    cardBody: { padding: "16px" },
+    thumbRow: { display: "flex", gap: "10px", flexWrap: "wrap" },
+    thumb: { width: "76px", height: "76px", objectFit: "cover", borderRadius: "10px", cursor: "pointer" },
+    detailCard: {
+        background: "#fff", borderRadius: "16px", padding: "32px",
+        boxShadow: "0 4px 24px rgba(27,58,107,0.10)", marginBottom: "20px",
+        border: "1px solid #F0EDE8",
+    },
+    typeBadgeWrap: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" },
     typeBadge: {
-        display: "inline-block", background: "#e8f0fe", color: "#1a73e8",
-        padding: "3px 10px", borderRadius: "20px", fontSize: "12px",
-        fontWeight: 600, marginBottom: "8px",
+        background: "#EEF2FF", color: "#1B3A6B",
+        padding: "5px 14px", borderRadius: "100px", fontSize: "13px", fontWeight: 600,
     },
-    address: { fontWeight: 700, fontSize: "15px", color: "#1a1a1a", marginBottom: "6px" },
-    price: { color: "#2e7d32", fontWeight: 700, fontSize: "17px", marginBottom: "14px" },
-    btnView: {
-        width: "100%", padding: "10px", background: "#1a73e8", color: "#fff",
+    wishlistBtn: {
+        padding: "8px 16px", border: "1px solid #E8E4DD",
+        borderRadius: "100px", fontWeight: 600, fontSize: "13px", cursor: "pointer",
+    },
+    address: { fontSize: "22px", fontWeight: 700, color: "#1B3A6B", fontFamily: "'Playfair Display', serif", marginBottom: "12px" },
+    goldBar: { width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)", marginBottom: "16px" },
+    goldBarSmall: { width: "30px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)", marginBottom: "12px" },
+    price: { fontSize: "28px", fontWeight: 800, color: "#C9A84C", marginBottom: "24px", fontFamily: "'Playfair Display', serif" },
+    infoSection: { background: "#F8F6F2", borderRadius: "10px", padding: "16px 20px", marginBottom: "20px" },
+    infoTitle: { fontWeight: 700, fontSize: "14px", color: "#1B3A6B", marginBottom: "10px", letterSpacing: "0.5px" },
+    infoText: { color: "#6B6B6B", fontSize: "14px", lineHeight: 1.7 },
+    contactSection: { marginBottom: "24px" },
+    contactRow: { display: "flex", gap: "20px", flexWrap: "wrap" },
+    contactItem: { display: "flex", alignItems: "center", gap: "12px", flex: 1 },
+    contactIcon: { fontSize: "24px" },
+    contactLabel: { fontSize: "11px", color: "#8A8A8A", fontWeight: 600, letterSpacing: "0.5px" },
+    contactValue: { fontSize: "15px", fontWeight: 700, color: "#1B3A6B" },
+    actionBtns: { display: "flex", gap: "12px" },
+    btnBook: {
+        flex: 1, padding: "14px",
+        background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)",
+        color: "#fff", border: "none", borderRadius: "10px",
+        fontWeight: 700, fontSize: "15px", cursor: "pointer",
+        boxShadow: "0 4px 16px rgba(27,58,107,0.25)",
+    },
+    btnCall: {
+        flex: 1, padding: "14px",
+        background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
+        color: "#1B3A6B", border: "none", borderRadius: "10px",
+        fontWeight: 700, fontSize: "15px", cursor: "pointer",
+        textDecoration: "none", textAlign: "center",
+        boxShadow: "0 4px 16px rgba(201,168,76,0.25)",
+    },
+    bookingCard: {
+        background: "#fff", borderRadius: "16px", padding: "28px 32px",
+        boxShadow: "0 4px 24px rgba(27,58,107,0.10)",
+        border: "1px solid #F0EDE8",
+        borderTop: "3px solid #C9A84C",
+    },
+    bookingTitle: { fontSize: "18px", fontWeight: 700, color: "#1B3A6B", fontFamily: "'Playfair Display', serif", marginBottom: "8px" },
+    bookingSubtitle: { color: "#8A8A8A", fontSize: "13px", marginBottom: "20px" },
+    formField: { marginBottom: "16px" },
+    formLabel: { display: "block", fontSize: "11px", fontWeight: 700, color: "#1B3A6B", marginBottom: "6px", letterSpacing: "1px" },
+    formInput: {
+        width: "100%", padding: "12px 14px", border: "2px solid #E8E4DD",
+        borderRadius: "8px", fontSize: "14px", outline: "none",
+        color: "#2C2C2C", background: "#FAFAF8", boxSizing: "border-box",
+    },
+    timeSlots: { display: "flex", gap: "10px", flexWrap: "wrap" },
+    timeSlot: {
+        padding: "10px 16px", borderRadius: "8px", cursor: "pointer",
+        fontSize: "13px", fontWeight: 600, transition: "all 0.2s",
+    },
+    btnConfirm: {
+        flex: 1, padding: "13px",
+        background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
+        color: "#1B3A6B", border: "none", borderRadius: "8px",
+        fontWeight: 700, fontSize: "14px", cursor: "pointer",
+    },
+    btnCancelBook: {
+        flex: 1, padding: "13px", background: "#F8F6F2", color: "#6B6B6B",
         border: "none", borderRadius: "8px", fontWeight: 600,
         fontSize: "14px", cursor: "pointer",
-    },
-    pagination: {
-        display: "flex", justifyContent: "center", alignItems: "center",
-        gap: "8px", marginTop: "36px", flexWrap: "wrap",
-    },
-    pageBtn: {
-        padding: "10px 16px", background: "#fff", color: "#333",
-        border: "2px solid #ddd", borderRadius: "8px", fontWeight: 500,
-        fontSize: "14px", cursor: "pointer", minWidth: "44px",
-    },
-    pageInfo: {
-        textAlign: "center", color: "#888", fontSize: "13px", marginTop: "12px",
-    },
-    empty: {
-        textAlign: "center", padding: "60px", color: "#888",
-        background: "#fff", borderRadius: "12px",
     },
 };
 
-export default PropertyListPage;
+export default PropertyDetailPage;

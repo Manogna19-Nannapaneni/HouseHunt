@@ -9,27 +9,21 @@ const NotFoundPage = () => {
     return (
         <div style={styles.page}>
             <div style={styles.card}>
+                <div style={styles.iconWrap}>🏛️</div>
                 <div style={styles.errorCode}>404</div>
-                <div style={styles.emoji}>🏠</div>
+                <div style={styles.goldBar} />
                 <h2 style={styles.title}>Page Not Found</h2>
                 <p style={styles.desc}>
-                    Oops! The page you're looking for doesn't exist or has been moved.
+                    The page you're looking for doesn't exist or has been moved.
                 </p>
                 <div style={styles.btnRow}>
-                    <button style={styles.btnHome} onClick={() => navigate("/")}>
-                        Go to Home
-                    </button>
+                    <button style={styles.btnHome} onClick={() => navigate("/")}>Go to Home</button>
                     {userInfo && (
-                        <button
-                            style={styles.btnDash}
-                            onClick={() => navigate(userInfo.role === "admin" ? "/admin" : "/dashboard")}
-                        >
-                            Go to Dashboard
+                        <button style={styles.btnDash} onClick={() => navigate(userInfo.role === "admin" ? "/admin" : "/dashboard")}>
+                            Dashboard
                         </button>
                     )}
-                    <button style={styles.btnBack} onClick={() => navigate(-1)}>
-                        ← Go Back
-                    </button>
+                    <button style={styles.btnBack} onClick={() => navigate(-1)}>← Go Back</button>
                 </div>
             </div>
         </div>
@@ -38,40 +32,29 @@ const NotFoundPage = () => {
 
 const styles = {
     page: {
-        minHeight: "100vh", display: "flex", alignItems: "center",
-        justifyContent: "center", background: "#f0f4f8",
-        fontFamily: "Inter, sans-serif",
+        minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
+        background: "linear-gradient(135deg, #0F2240 0%, #1B3A6B 100%)",
+        fontFamily: "'Inter', sans-serif",
     },
     card: {
-        background: "#fff", borderRadius: "16px", padding: "60px 40px",
-        boxShadow: "0 4px 24px rgba(0,0,0,0.1)", textAlign: "center",
-        maxWidth: "480px", width: "100%",
+        background: "#fff", borderRadius: "20px", padding: "60px 48px",
+        boxShadow: "0 20px 60px rgba(0,0,0,0.3)", textAlign: "center",
+        maxWidth: "480px", width: "90%",
     },
+    iconWrap: { fontSize: "48px", marginBottom: "16px" },
     errorCode: {
-        fontSize: "96px", fontWeight: 900, color: "#e8f0fe",
-        lineHeight: 1, marginBottom: "8px",
-        background: "linear-gradient(135deg, #1a73e8, #0d47a1)",
+        fontSize: "96px", fontWeight: 900, lineHeight: 1,
+        background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)",
         WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
+        marginBottom: "16px", fontFamily: "'Playfair Display', serif",
     },
-    emoji: { fontSize: "56px", marginBottom: "16px" },
-    title: { fontSize: "28px", fontWeight: 700, color: "#1a1a1a", marginBottom: "12px" },
-    desc: { color: "#666", fontSize: "16px", lineHeight: 1.6, marginBottom: "32px" },
+    goldBar: { width: "60px", height: "3px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)", borderRadius: "2px", margin: "0 auto 20px" },
+    title: { fontSize: "26px", fontWeight: 700, color: "#1B3A6B", fontFamily: "'Playfair Display', serif", marginBottom: "12px" },
+    desc: { color: "#6B6B6B", fontSize: "15px", lineHeight: 1.6, marginBottom: "36px" },
     btnRow: { display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" },
-    btnHome: {
-        padding: "12px 24px", background: "#1a73e8", color: "#fff",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "15px", cursor: "pointer",
-    },
-    btnDash: {
-        padding: "12px 24px", background: "#e8f0fe", color: "#1a73e8",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "15px", cursor: "pointer",
-    },
-    btnBack: {
-        padding: "12px 24px", background: "#f5f5f5", color: "#555",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "15px", cursor: "pointer",
-    },
+    btnHome: { padding: "12px 24px", background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)", color: "#fff", border: "none", borderRadius: "10px", fontWeight: 700, fontSize: "14px", cursor: "pointer" },
+    btnDash: { padding: "12px 24px", background: "linear-gradient(135deg, #C9A84C, #E8C96A)", color: "#1B3A6B", border: "none", borderRadius: "10px", fontWeight: 700, fontSize: "14px", cursor: "pointer" },
+    btnBack: { padding: "12px 24px", background: "#F8F6F2", color: "#1B3A6B", border: "none", borderRadius: "10px", fontWeight: 600, fontSize: "14px", cursor: "pointer" },
 };
 
 export default NotFoundPage;
