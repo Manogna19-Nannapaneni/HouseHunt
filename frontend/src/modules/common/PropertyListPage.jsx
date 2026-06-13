@@ -35,7 +35,6 @@ const PropertyListPage = () => {
             if (f.maxPrice) params.append("maxPrice", f.maxPrice);
             params.append("page", page);
             params.append("limit", 9);
-
             const { data } = await API.get(`/properties?${params.toString()}`);
             setProperties(data.properties || []);
             setCurrentPage(data.currentPage || 1);
@@ -70,16 +69,22 @@ const PropertyListPage = () => {
     };
 
     return (
-        <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
+        <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2", minHeight: "100vh" }}>
             <Navbar />
             <div style={styles.container}>
-                <h2 style={styles.pageTitle}>Browse Properties</h2>
+
+                {/* Page Header */}
+                <div style={{ marginBottom: "28px" }}>
+                    <p style={{ fontSize: "12px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "8px" }}>EXPLORE</p>
+                    <h2 style={styles.pageTitle}>Browse Properties</h2>
+                    <div style={{ width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)", marginTop: "12px" }} />
+                </div>
 
                 {/* Filters */}
                 <div style={styles.filterBox}>
                     <div style={styles.filterGrid}>
                         <div style={styles.filterField}>
-                            <label style={styles.label}>Location</label>
+                            <label style={styles.label}>LOCATION</label>
                             <input
                                 style={styles.input}
                                 name="location"
@@ -89,7 +94,7 @@ const PropertyListPage = () => {
                             />
                         </div>
                         <div style={styles.filterField}>
-                            <label style={styles.label}>Property Type</label>
+                            <label style={styles.label}>PROPERTY TYPE</label>
                             <select style={styles.input} name="propertyType" value={filters.propertyType} onChange={handleFilterChange}>
                                 <option value="">All Types</option>
                                 <option>House</option>
@@ -99,7 +104,7 @@ const PropertyListPage = () => {
                             </select>
                         </div>
                         <div style={styles.filterField}>
-                            <label style={styles.label}>Listing Type</label>
+                            <label style={styles.label}>LISTING TYPE</label>
                             <select style={styles.input} name="propertyAdType" value={filters.propertyAdType} onChange={handleFilterChange}>
                                 <option value="">Rent & Sale</option>
                                 <option>Rent</option>
@@ -107,7 +112,7 @@ const PropertyListPage = () => {
                             </select>
                         </div>
                         <div style={styles.filterField}>
-                            <label style={styles.label}>Min Price (₹)</label>
+                            <label style={styles.label}>MIN PRICE (₹)</label>
                             <input
                                 style={styles.input}
                                 name="minPrice"
@@ -118,7 +123,7 @@ const PropertyListPage = () => {
                             />
                         </div>
                         <div style={styles.filterField}>
-                            <label style={styles.label}>Max Price (₹)</label>
+                            <label style={styles.label}>MAX PRICE (₹)</label>
                             <input
                                 style={styles.input}
                                 name="maxPrice"
@@ -130,7 +135,7 @@ const PropertyListPage = () => {
                         </div>
                     </div>
                     <div style={styles.filterActions}>
-                        <button style={styles.btnSearch} onClick={handleSearch}>Search</button>
+                        <button style={styles.btnSearch} onClick={handleSearch}>Search Properties</button>
                         <button style={styles.btnReset} onClick={handleReset}>Reset</button>
                     </div>
                 </div>
@@ -157,13 +162,25 @@ const PropertyListPage = () => {
                 ) : properties.length === 0 ? (
                     <div style={styles.empty}>
                         <div style={{ fontSize: "48px", marginBottom: "16px" }}>🏠</div>
-                        <p>No properties found. Try adjusting your filters.</p>
+                        <h3 style={{ color: "#1B3A6B", fontFamily: "'Playfair Display', serif", marginBottom: "8px" }}>No Properties Found</h3>
+                        <p style={{ color: "#8A8A8A" }}>Try adjusting your filters to find more properties.</p>
                     </div>
                 ) : (
                     <>
                         <div style={styles.grid}>
                             {properties.map((p) => (
-                                <div key={p._id} style={styles.card}>
+                                <div
+                                    key={p._id}
+                                    style={styles.card}
+                                    onMouseEnter={(e) => {
+                                        e.currentTarget.style.transform = "translateY(-4px)";
+                                        e.currentTarget.style.boxShadow = "0 12px 32px rgba(27,58,107,0.15)";
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        e.currentTarget.style.transform = "translateY(0)";
+                                        e.currentTarget.style.boxShadow = "0 4px 16px rgba(27,58,107,0.08)";
+                                    }}
+                                >
                                     <div style={styles.imgWrap}>
                                         {p.images?.length > 0 ? (
                                             <img src={p.images[0].imageUrl} alt="property" style={styles.img} />
@@ -172,7 +189,7 @@ const PropertyListPage = () => {
                                         )}
                                         <span style={{
                                             ...styles.adBadge,
-                                            background: p.propertyAdType === "Rent" ? "#1a73e8" : "#2e7d32",
+                                            background: p.propertyAdType === "Rent" ? "#1B3A6B" : "#2E7D32",
                                         }}>
                                             {p.propertyAdType}
                                         </span>
@@ -206,15 +223,14 @@ const PropertyListPage = () => {
                                 >
                                     ← Prev
                                 </button>
-
                                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                                     <button
                                         key={page}
                                         style={{
                                             ...styles.pageBtn,
-                                            background: page === currentPage ? "#1a73e8" : "#fff",
-                                            color: page === currentPage ? "#fff" : "#333",
-                                            border: page === currentPage ? "2px solid #1a73e8" : "2px solid #ddd",
+                                            background: page === currentPage ? "#1B3A6B" : "#fff",
+                                            color: page === currentPage ? "#fff" : "#1B3A6B",
+                                            border: page === currentPage ? "2px solid #1B3A6B" : "2px solid #E8E4DD",
                                             fontWeight: page === currentPage ? 700 : 500,
                                         }}
                                         onClick={() => handlePageChange(page)}
@@ -222,7 +238,6 @@ const PropertyListPage = () => {
                                         {page}
                                     </button>
                                 ))}
-
                                 <button
                                     style={{
                                         ...styles.pageBtn,
@@ -237,7 +252,6 @@ const PropertyListPage = () => {
                             </div>
                         )}
 
-                        {/* Page Info */}
                         {totalPages > 1 && (
                             <p style={styles.pageInfo}>
                                 Page {currentPage} of {totalPages} — showing {properties.length} of {total} properties
@@ -251,90 +265,81 @@ const PropertyListPage = () => {
 };
 
 const styles = {
-    container: { maxWidth: "1100px", margin: "0 auto", padding: "40px 20px" },
-    pageTitle: { fontSize: "26px", fontWeight: 700, color: "#1a1a1a", marginBottom: "24px" },
+    container: { maxWidth: "1200px", margin: "0 auto", padding: "40px 20px" },
+    pageTitle: { fontSize: "32px", fontWeight: 700, color: "#1B3A6B", fontFamily: "'Playfair Display', serif" },
     filterBox: {
-        background: "#fff", borderRadius: "12px", padding: "24px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", marginBottom: "28px",
+        background: "#fff", borderRadius: "14px", padding: "28px",
+        boxShadow: "0 4px 16px rgba(27,58,107,0.08)", marginBottom: "28px",
+        border: "1px solid #F0EDE8",
     },
     filterGrid: {
         display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
         gap: "16px", marginBottom: "16px",
     },
     filterField: { display: "flex", flexDirection: "column" },
-    label: { fontSize: "13px", fontWeight: 600, color: "#555", marginBottom: "6px" },
+    label: { fontSize: "11px", fontWeight: 700, color: "#1B3A6B", marginBottom: "6px", letterSpacing: "1px" },
     input: {
-        padding: "10px 12px", border: "1px solid #ddd", borderRadius: "8px",
-        fontSize: "14px", outline: "none", color: "#333",
+        padding: "11px 14px", border: "2px solid #E8E4DD", borderRadius: "8px",
+        fontSize: "14px", outline: "none", color: "#2C2C2C", background: "#FAFAF8",
     },
     filterActions: { display: "flex", gap: "12px" },
     btnSearch: {
-        padding: "10px 28px", background: "#1a73e8", color: "#fff",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
+        padding: "11px 28px",
+        background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)",
+        color: "#fff", border: "none", borderRadius: "8px",
+        fontWeight: 700, fontSize: "14px", cursor: "pointer",
     },
     btnReset: {
-        padding: "10px 28px", background: "#f5f5f5", color: "#555",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
+        padding: "11px 28px", background: "#F8F6F2", color: "#6B6B6B",
+        border: "none", borderRadius: "8px", fontWeight: 600, fontSize: "14px", cursor: "pointer",
     },
-    resultCount: { color: "#666", fontSize: "14px", marginBottom: "20px" },
-    grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "24px" },
-    skeleton: {
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflow: "hidden",
-    },
-    skeletonImg: {
-        height: "190px",
-        background: "linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%)",
-        backgroundSize: "200% 100%",
-    },
+    resultCount: { color: "#8A8A8A", fontSize: "14px", marginBottom: "20px" },
+    grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "28px" },
+    skeleton: { background: "#fff", borderRadius: "14px", boxShadow: "0 4px 16px rgba(27,58,107,0.06)", overflow: "hidden" },
+    skeletonImg: { height: "200px", background: "linear-gradient(90deg, #F0EDE8 25%, #E8E4DD 50%, #F0EDE8 75%)", backgroundSize: "200% 100%" },
     skeletonBody: { padding: "16px" },
-    skeletonLine: {
-        height: "14px", borderRadius: "4px", marginBottom: "10px", width: "100%",
-        background: "linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%)",
-        backgroundSize: "200% 100%",
-    },
+    skeletonLine: { height: "14px", borderRadius: "4px", marginBottom: "10px", width: "100%", background: "linear-gradient(90deg, #F0EDE8 25%, #E8E4DD 50%, #F0EDE8 75%)" },
     card: {
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflow: "hidden",
+        background: "#fff", borderRadius: "14px",
+        boxShadow: "0 4px 16px rgba(27,58,107,0.08)", overflow: "hidden",
+        border: "1px solid #F0EDE8", transition: "all 0.3s ease",
     },
-    imgWrap: { position: "relative", height: "190px", background: "#f5f5f5" },
+    imgWrap: { position: "relative", height: "200px", background: "#F0EDE8" },
     img: { width: "100%", height: "100%", objectFit: "cover" },
     noImg: { display: "flex", alignItems: "center", justifyContent: "center", height: "100%", fontSize: "52px" },
     adBadge: {
-        position: "absolute", top: "12px", right: "12px",
-        color: "#fff", padding: "4px 12px", borderRadius: "20px",
+        position: "absolute", top: "14px", right: "14px",
+        color: "#fff", padding: "5px 14px", borderRadius: "100px",
         fontSize: "12px", fontWeight: 700,
     },
-    cardBody: { padding: "16px" },
+    cardBody: { padding: "20px 22px" },
     typeBadge: {
-        display: "inline-block", background: "#e8f0fe", color: "#1a73e8",
-        padding: "3px 10px", borderRadius: "20px", fontSize: "12px",
-        fontWeight: 600, marginBottom: "8px",
+        display: "inline-block", background: "#EEF2FF", color: "#1B3A6B",
+        padding: "4px 12px", borderRadius: "100px", fontSize: "12px",
+        fontWeight: 600, marginBottom: "10px",
     },
-    address: { fontWeight: 700, fontSize: "15px", color: "#1a1a1a", marginBottom: "6px" },
-    price: { color: "#2e7d32", fontWeight: 700, fontSize: "17px", marginBottom: "14px" },
+    address: { fontWeight: 700, fontSize: "15px", color: "#1A1A2E", marginBottom: "8px", lineHeight: 1.4 },
+    price: { color: "#C9A84C", fontWeight: 800, fontSize: "18px", marginBottom: "16px" },
     btnView: {
-        width: "100%", padding: "10px", background: "#1a73e8", color: "#fff",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
+        width: "100%", padding: "11px",
+        background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)",
+        color: "#fff", border: "none", borderRadius: "8px",
+        fontWeight: 600, fontSize: "14px", cursor: "pointer",
     },
     pagination: {
         display: "flex", justifyContent: "center", alignItems: "center",
-        gap: "8px", marginTop: "36px", flexWrap: "wrap",
+        gap: "8px", marginTop: "40px", flexWrap: "wrap",
     },
     pageBtn: {
-        padding: "10px 16px", background: "#fff", color: "#333",
-        border: "2px solid #ddd", borderRadius: "8px", fontWeight: 500,
-        fontSize: "14px", cursor: "pointer", minWidth: "44px",
+        padding: "10px 16px", background: "#fff", color: "#1B3A6B",
+        border: "2px solid #E8E4DD", borderRadius: "8px",
+        fontWeight: 500, fontSize: "14px", cursor: "pointer", minWidth: "44px",
     },
-    pageInfo: {
-        textAlign: "center", color: "#888", fontSize: "13px", marginTop: "12px",
-    },
+    pageInfo: { textAlign: "center", color: "#8A8A8A", fontSize: "13px", marginTop: "12px" },
     empty: {
-        textAlign: "center", padding: "60px", color: "#888",
-        background: "#fff", borderRadius: "12px",
+        textAlign: "center", padding: "80px 40px",
+        background: "#fff", borderRadius: "14px",
+        boxShadow: "0 4px 16px rgba(27,58,107,0.06)",
     },
 };
 
