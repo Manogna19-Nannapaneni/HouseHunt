@@ -33,24 +33,31 @@ const AdminDashboard = () => {
     }, []);
 
     const cards = [
-        { icon: "👥", label: "Total Users", value: stats.users, color: "#1a73e8", path: "/admin/users" },
-        { icon: "🏠", label: "Total Properties", value: stats.properties, color: "#2e7d32", path: "/admin/properties" },
-        { icon: "⏳", label: "Pending Review", value: stats.pending, color: "#f57c00", path: "/admin/properties" },
-        { icon: "📅", label: "Total Bookings", value: stats.bookings, color: "#6a1b9a", path: "/admin/bookings" },
+        { icon: "👥", label: "Total Users", value: stats.users, color: "#1B3A6B", path: "/admin/users" },
+        { icon: "🏠", label: "Total Properties", value: stats.properties, color: "#2E7D32", path: "/admin/properties" },
+        { icon: "⏳", label: "Pending Review", value: stats.pending, color: "#C9A84C", path: "/admin/properties" },
+        { icon: "📅", label: "Total Bookings", value: stats.bookings, color: "#6A1B9A", path: "/admin/bookings" },
     ];
 
     return (
-        <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
+        <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2", minHeight: "100vh" }}>
             <Navbar />
-            <div style={styles.container}>
 
-                <div style={styles.banner}>
+            {/* Banner */}
+            <div style={styles.banner}>
+                <div style={styles.bannerOverlay} />
+                <div style={styles.bannerInner}>
                     <div>
-                        <h2 style={styles.bannerTitle}>Admin Dashboard 🛠️</h2>
+                        <p style={styles.bannerTag}>CONTROL CENTER</p>
+                        <h2 style={styles.bannerTitle}>Admin Dashboard</h2>
+                        <div style={styles.goldBar} />
                         <p style={styles.bannerSub}>Manage users, properties and bookings</p>
                     </div>
-                    <div style={styles.adminBadge}>Admin</div>
+                    <div style={styles.adminBadge}>ADMINISTRATOR</div>
                 </div>
+            </div>
+
+            <div style={styles.container}>
 
                 {/* Pending Alert */}
                 {stats.pending > 0 && (
@@ -63,9 +70,13 @@ const AdminDashboard = () => {
                     </div>
                 )}
 
-                <h3 style={styles.sectionTitle}>Overview</h3>
+                {/* Stats */}
+                <p style={styles.sectionTag}>OVERVIEW</p>
+                <h3 style={styles.sectionTitle}>Platform Statistics</h3>
+                <div style={styles.goldDivider} />
+
                 {loading ? (
-                    <p style={{ color: "#888" }}>Loading stats...</p>
+                    <p style={{ color: "#8A8A8A" }}>Loading stats...</p>
                 ) : (
                     <div style={styles.grid}>
                         {cards.map((card) => (
@@ -78,18 +89,32 @@ const AdminDashboard = () => {
                     </div>
                 )}
 
-                <h3 style={styles.sectionTitle}>Manage</h3>
+                {/* Manage */}
+                <p style={styles.sectionTag}>MANAGE</p>
+                <h3 style={styles.sectionTitle}>Platform Controls</h3>
+                <div style={styles.goldDivider} />
+
                 <div style={styles.manageGrid}>
-                    <div style={styles.manageCard} onClick={() => navigate("/admin/users")}>
+                    <div
+                        style={styles.manageCard}
+                        onClick={() => navigate("/admin/users")}
+                        onMouseEnter={(e) => e.currentTarget.style.borderColor = "#C9A84C"}
+                        onMouseLeave={(e) => e.currentTarget.style.borderColor = "#F0EDE8"}
+                    >
                         <div style={styles.manageIcon}>👥</div>
-                        <div>
+                        <div style={{ flex: 1 }}>
                             <h4 style={styles.manageTitle}>Users</h4>
                             <p style={styles.manageDesc}>View and manage all registered users</p>
                         </div>
                         <span style={styles.arrow}>→</span>
                     </div>
 
-                    <div style={styles.manageCard} onClick={() => navigate("/admin/properties")}>
+                    <div
+                        style={styles.manageCard}
+                        onClick={() => navigate("/admin/properties")}
+                        onMouseEnter={(e) => e.currentTarget.style.borderColor = "#C9A84C"}
+                        onMouseLeave={(e) => e.currentTarget.style.borderColor = "#F0EDE8"}
+                    >
                         <div style={styles.manageIcon}>🏠</div>
                         <div style={{ flex: 1 }}>
                             <h4 style={styles.manageTitle}>Properties</h4>
@@ -101,9 +126,14 @@ const AdminDashboard = () => {
                         <span style={styles.arrow}>→</span>
                     </div>
 
-                    <div style={styles.manageCard} onClick={() => navigate("/admin/bookings")}>
+                    <div
+                        style={styles.manageCard}
+                        onClick={() => navigate("/admin/bookings")}
+                        onMouseEnter={(e) => e.currentTarget.style.borderColor = "#C9A84C"}
+                        onMouseLeave={(e) => e.currentTarget.style.borderColor = "#F0EDE8"}
+                    >
                         <div style={styles.manageIcon}>📅</div>
-                        <div>
+                        <div style={{ flex: 1 }}>
                             <h4 style={styles.manageTitle}>Bookings</h4>
                             <p style={styles.manageDesc}>View all property booking requests and their statuses</p>
                         </div>
@@ -117,59 +147,71 @@ const AdminDashboard = () => {
 };
 
 const styles = {
-    container: { maxWidth: "1000px", margin: "0 auto", padding: "40px 20px" },
     banner: {
-        background: "linear-gradient(135deg, #1a1a2e, #16213e)",
-        color: "#fff", borderRadius: "14px", padding: "32px",
+        background: "linear-gradient(135deg, #0F2240 0%, #1B3A6B 100%)",
+        padding: "48px 60px", position: "relative", overflow: "hidden",
+    },
+    bannerOverlay: {
+        position: "absolute", inset: 0,
+        background: "radial-gradient(ellipse at 80% 50%, rgba(201,168,76,0.1) 0%, transparent 60%)",
+    },
+    bannerInner: {
+        maxWidth: "1100px", margin: "0 auto",
+        position: "relative", zIndex: 1,
         display: "flex", justifyContent: "space-between", alignItems: "center",
-        marginBottom: "32px",
     },
-    bannerTitle: { fontSize: "26px", fontWeight: 700, margin: 0 },
-    bannerSub: { opacity: 0.8, marginTop: "6px", marginBottom: 0 },
+    bannerTag: { fontSize: "11px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "8px" },
+    bannerTitle: { fontSize: "32px", fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display', serif", marginBottom: "12px" },
+    goldBar: { width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)", marginBottom: "12px" },
+    bannerSub: { color: "rgba(255,255,255,0.7)", fontSize: "15px" },
     adminBadge: {
-        background: "#1a73e8", padding: "8px 20px",
-        borderRadius: "20px", fontWeight: 600, fontSize: "14px",
+        background: "rgba(201,168,76,0.15)", border: "1px solid rgba(201,168,76,0.4)",
+        color: "#E8C96A", padding: "10px 24px",
+        borderRadius: "100px", fontWeight: 700, fontSize: "13px", letterSpacing: "2px",
     },
+    container: { maxWidth: "1100px", margin: "0 auto", padding: "40px 20px" },
     alertBox: {
-        background: "#fff8e1", border: "1px solid #ffe082",
-        borderRadius: "10px", padding: "14px 20px",
+        background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.3)",
+        borderLeft: "4px solid #C9A84C", borderRadius: "12px", padding: "16px 24px",
         display: "flex", alignItems: "center", gap: "12px",
-        marginBottom: "28px", cursor: "pointer",
+        marginBottom: "36px", cursor: "pointer",
     },
     alertIcon: { fontSize: "22px" },
-    alertText: { flex: 1, color: "#f57c00", fontSize: "15px" },
-    alertBtn: {
-        color: "#1a73e8", fontWeight: 700, fontSize: "14px",
-        whiteSpace: "nowrap",
-    },
-    sectionTitle: { fontSize: "20px", fontWeight: 700, color: "#1a1a1a", marginBottom: "16px" },
+    alertText: { flex: 1, color: "#C9A84C", fontSize: "14px", fontWeight: 500 },
+    alertBtn: { color: "#1B3A6B", fontWeight: 700, fontSize: "14px", whiteSpace: "nowrap" },
+    sectionTag: { fontSize: "11px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "8px" },
+    sectionTitle: { fontSize: "22px", fontWeight: 700, color: "#1B3A6B", fontFamily: "'Playfair Display', serif", marginBottom: "12px" },
+    goldDivider: { width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)", marginBottom: "28px" },
     grid: {
-        display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-        gap: "20px", marginBottom: "36px",
+        display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+        gap: "20px", marginBottom: "48px",
     },
     card: {
-        background: "#fff", borderRadius: "12px", padding: "28px 20px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", cursor: "pointer",
-        textAlign: "center",
+        background: "#fff", borderRadius: "14px", padding: "28px 24px",
+        boxShadow: "0 4px 16px rgba(27,58,107,0.08)", cursor: "pointer",
+        textAlign: "center", border: "1px solid #F0EDE8",
+        borderTop: "3px solid #C9A84C",
     },
     cardIcon: { fontSize: "36px", marginBottom: "12px" },
-    cardValue: { fontSize: "36px", fontWeight: 800, marginBottom: "6px" },
-    cardLabel: { color: "#666", fontSize: "14px", fontWeight: 500 },
-    manageGrid: { display: "flex", flexDirection: "column", gap: "16px" },
+    cardValue: { fontSize: "36px", fontWeight: 800, marginBottom: "6px", fontFamily: "'Playfair Display', serif" },
+    cardLabel: { color: "#8A8A8A", fontSize: "13px", fontWeight: 500 },
+    manageGrid: { display: "flex", flexDirection: "column", gap: "14px" },
     manageCard: {
-        background: "#fff", borderRadius: "12px", padding: "24px 28px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", cursor: "pointer",
+        background: "#fff", borderRadius: "14px", padding: "22px 28px",
+        boxShadow: "0 4px 16px rgba(27,58,107,0.08)", cursor: "pointer",
         display: "flex", alignItems: "center", gap: "20px",
+        border: "2px solid #F0EDE8", transition: "border-color 0.2s",
     },
-    manageIcon: { fontSize: "36px", minWidth: "48px", textAlign: "center" },
-    manageTitle: { fontWeight: 700, fontSize: "16px", marginBottom: "4px", color: "#1a1a1a" },
-    manageDesc: { color: "#666", fontSize: "14px", margin: 0 },
+    manageIcon: { fontSize: "32px", minWidth: "44px", textAlign: "center" },
+    manageTitle: { fontWeight: 700, fontSize: "16px", marginBottom: "4px", color: "#1B3A6B", fontFamily: "'Playfair Display', serif" },
+    manageDesc: { color: "#8A8A8A", fontSize: "13px", margin: 0 },
     pendingBadge: {
-        background: "#fff8e1", color: "#f57c00",
-        padding: "4px 12px", borderRadius: "20px",
-        fontSize: "13px", fontWeight: 700, whiteSpace: "nowrap",
+        background: "rgba(201,168,76,0.15)", color: "#C9A84C",
+        padding: "4px 12px", borderRadius: "100px",
+        fontSize: "12px", fontWeight: 700, whiteSpace: "nowrap",
+        border: "1px solid rgba(201,168,76,0.3)",
     },
-    arrow: { marginLeft: "auto", fontSize: "22px", color: "#1a73e8", fontWeight: 700 },
+    arrow: { marginLeft: "auto", fontSize: "20px", color: "#C9A84C", fontWeight: 700 },
 };
 
 export default AdminDashboard;

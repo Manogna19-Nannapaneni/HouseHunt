@@ -28,102 +28,78 @@ const UserProfile = () => {
         }
     };
 
-    const handleCancel = () => {
-        setEditing(false);
-        setName(userInfo?.name || "");
-        setPhone(userInfo?.phone || "");
-    };
+    const infoRows = [
+        { label: "Full Name", value: userInfo?.name, editable: true, field: "name", state: name, setState: setName },
+        { label: "Email Address", value: userInfo?.email, editable: false },
+        { label: "Phone Number", value: userInfo?.phone || "Not added yet", editable: true, field: "phone", state: phone, setState: setPhone, placeholder: "Enter phone number", type: "tel" },
+        { label: "Account Role", value: userInfo?.role === "admin" ? "Administrator" : "Premium Member", editable: false },
+    ];
 
     return (
-        <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
+        <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2", minHeight: "100vh" }}>
             <Navbar />
-            <div style={styles.container}>
-                <button style={styles.backBtn} onClick={() => navigate("/dashboard")}>← Back</button>
-                <h2 style={styles.pageTitle}>My Profile</h2>
 
-                <div style={styles.card}>
-                    {/* Avatar */}
-                    <div style={styles.avatarWrap}>
-                        <div style={styles.avatar}>
+            <div style={styles.banner}>
+                <div style={styles.bannerContent}>
+                    <button style={styles.backBtn} onClick={() => navigate("/dashboard")}>← Dashboard</button>
+                    <div style={styles.profileHeader}>
+                        <div style={styles.avatarXL}>
                             {userInfo?.name?.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                            <h3 style={styles.userName}>{userInfo?.name}</h3>
-                            <p style={styles.userEmail}>{userInfo?.email}</p>
+                            <p style={styles.bannerTag}>MY ACCOUNT</p>
+                            <h2 style={styles.bannerTitle}>{userInfo?.name}</h2>
+                            <div style={styles.goldBar} />
+                            <p style={styles.bannerEmail}>{userInfo?.email}</p>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <hr style={{ border: "none", borderTop: "1px solid #eee", margin: "24px 0" }} />
-
-                    {/* Info Rows */}
-                    <div style={styles.infoRow}>
-                        <span style={styles.infoLabel}>Full Name</span>
-                        {editing ? (
-                            <input
-                                style={styles.input}
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                                placeholder="Enter your name"
-                            />
-                        ) : (
-                            <span style={styles.infoValue}>{userInfo?.name}</span>
-                        )}
-                    </div>
-
-                    <div style={styles.infoRow}>
-                        <span style={styles.infoLabel}>Email</span>
-                        <span style={styles.infoValue}>{userInfo?.email}</span>
-                    </div>
-
-                    <div style={styles.infoRow}>
-                        <span style={styles.infoLabel}>Phone Number</span>
-                        {editing ? (
-                            <input
-                                style={styles.input}
-                                value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
-                                placeholder="Enter your phone number"
-                                type="tel"
-                            />
-                        ) : (
-                            <span style={styles.infoValue}>
-                                {userInfo?.phone ? userInfo.phone : (
-                                    <span style={{ color: "#aaa", fontStyle: "italic" }}>Not added yet</span>
-                                )}
-                            </span>
-                        )}
-                    </div>
-
-                    <div style={styles.infoRow}>
-                        <span style={styles.infoLabel}>Role</span>
-                        <span style={{
-                            background: "#e8f0fe", color: "#1a73e8",
-                            padding: "4px 14px", borderRadius: "20px",
-                            fontSize: "13px", fontWeight: 600,
-                        }}>
-                            {userInfo?.role}
-                        </span>
-                    </div>
-
-                    <hr style={{ border: "none", borderTop: "1px solid #eee", margin: "24px 0" }} />
-
-                    {/* Actions */}
-                    <div style={styles.btnRow}>
-                        {editing ? (
-                            <>
-                                <button style={styles.btnSave} onClick={handleSave} disabled={loading}>
-                                    {loading ? "Saving..." : "Save Changes"}
-                                </button>
-                                <button style={styles.btnCancel} onClick={handleCancel}>
-                                    Cancel
-                                </button>
-                            </>
-                        ) : (
+            <div style={styles.container}>
+                <div style={styles.card}>
+                    <div style={styles.cardHeader}>
+                        <h3 style={styles.cardTitle}>Personal Information</h3>
+                        {!editing ? (
                             <button style={styles.btnEdit} onClick={() => setEditing(true)}>
                                 ✏️ Edit Profile
                             </button>
+                        ) : (
+                            <div style={{ display: "flex", gap: "10px" }}>
+                                <button style={styles.btnSave} onClick={handleSave} disabled={loading}>
+                                    {loading ? "Saving..." : "Save Changes"}
+                                </button>
+                                <button style={styles.btnCancel} onClick={() => { setEditing(false); setName(userInfo?.name); setPhone(userInfo?.phone || ""); }}>
+                                    Cancel
+                                </button>
+                            </div>
                         )}
                     </div>
+
+                    <div style={styles.divider} />
+
+                    {infoRows.map((row) => (
+                        <div key={row.label} style={styles.infoRow}>
+                            <span style={styles.infoLabel}>{row.label}</span>
+                            {editing && row.editable ? (
+                                <input
+                                    style={styles.infoInput}
+                                    value={row.state}
+                                    onChange={(e) => row.setState(e.target.value)}
+                                    placeholder={row.placeholder || `Enter ${row.label.toLowerCase()}`}
+                                    type={row.type || "text"}
+                                />
+                            ) : (
+                                <span style={{
+                                    ...styles.infoValue,
+                                    color: row.value === "Not added yet" ? "#aaa" : "#1B3A6B",
+                                    fontStyle: row.value === "Not added yet" ? "italic" : "normal",
+                                }}>
+                                    {row.value}
+                                </span>
+                            )}
+                        </div>
+                    ))}
                 </div>
             </div>
         </div>
@@ -131,49 +107,58 @@ const UserProfile = () => {
 };
 
 const styles = {
-    container: { maxWidth: "600px", margin: "0 auto", padding: "40px 20px" },
+    banner: {
+        background: "linear-gradient(135deg, #0F2240 0%, #1B3A6B 100%)",
+        padding: "40px 60px",
+    },
+    bannerContent: { maxWidth: "800px", margin: "0 auto" },
     backBtn: {
-        background: "none", border: "none", color: "#1a73e8",
-        fontWeight: 600, fontSize: "14px", cursor: "pointer", padding: 0, marginBottom: "8px", display: "block",
+        background: "none", border: "none", color: "rgba(255,255,255,0.6)",
+        fontSize: "14px", cursor: "pointer", padding: 0, marginBottom: "24px",
+        display: "block",
     },
-    pageTitle: { fontSize: "26px", fontWeight: 700, color: "#1a1a1a", marginBottom: "24px" },
+    profileHeader: { display: "flex", alignItems: "center", gap: "28px" },
+    avatarXL: {
+        width: "80px", height: "80px", borderRadius: "50%",
+        background: "rgba(201,168,76,0.2)", border: "3px solid #C9A84C",
+        color: "#C9A84C", fontSize: "32px", fontWeight: 700,
+        display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0,
+    },
+    bannerTag: { fontSize: "11px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "6px" },
+    bannerTitle: { fontSize: "28px", fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display', serif", marginBottom: "10px" },
+    goldBar: { width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)", marginBottom: "8px" },
+    bannerEmail: { color: "rgba(255,255,255,0.6)", fontSize: "14px" },
+    container: { maxWidth: "800px", margin: "0 auto", padding: "40px 20px" },
     card: {
-        background: "#fff", borderRadius: "12px", padding: "32px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
+        background: "#fff", borderRadius: "16px", padding: "36px",
+        boxShadow: "0 4px 24px rgba(27,58,107,0.1)",
     },
-    avatarWrap: { display: "flex", alignItems: "center", gap: "20px" },
-    avatar: {
-        width: "64px", height: "64px", borderRadius: "50%",
-        background: "#1a73e8", color: "#fff", fontSize: "28px",
-        fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center",
-    },
-    userName: { fontSize: "20px", fontWeight: 700, color: "#1a1a1a", margin: 0 },
-    userEmail: { color: "#888", fontSize: "14px", margin: "4px 0 0" },
+    cardHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" },
+    cardTitle: { fontSize: "20px", fontWeight: 700, color: "#1B3A6B", fontFamily: "'Playfair Display', serif" },
+    divider: { height: "1px", background: "#F0EDE8", marginBottom: "24px" },
     infoRow: {
         display: "flex", justifyContent: "space-between", alignItems: "center",
-        padding: "12px 0", borderBottom: "1px solid #f5f5f5",
+        padding: "16px 0", borderBottom: "1px solid #F8F6F2",
     },
-    infoLabel: { color: "#888", fontSize: "14px", fontWeight: 500 },
-    infoValue: { color: "#333", fontSize: "14px", fontWeight: 600 },
-    input: {
-        padding: "8px 12px", border: "1px solid #ddd", borderRadius: "8px",
-        fontSize: "14px", outline: "none", width: "220px",
+    infoLabel: { color: "#8A8A8A", fontSize: "14px", fontWeight: 500, minWidth: "160px" },
+    infoValue: { color: "#1B3A6B", fontSize: "15px", fontWeight: 600 },
+    infoInput: {
+        padding: "10px 14px", border: "2px solid #E8C96A", borderRadius: "8px",
+        fontSize: "14px", outline: "none", color: "#2C2C2C", minWidth: "240px",
     },
-    btnRow: { display: "flex", gap: "12px", marginTop: "8px" },
     btnEdit: {
-        padding: "10px 24px", background: "#e8f0fe", color: "#1a73e8",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
+        padding: "10px 20px", background: "#EEF2FF", color: "#1B3A6B",
+        border: "none", borderRadius: "8px", fontWeight: 600, fontSize: "14px", cursor: "pointer",
     },
     btnSave: {
-        padding: "10px 24px", background: "#1a73e8", color: "#fff",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
+        padding: "10px 20px",
+        background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
+        color: "#1B3A6B", border: "none", borderRadius: "8px",
+        fontWeight: 700, fontSize: "14px", cursor: "pointer",
     },
     btnCancel: {
-        padding: "10px 24px", background: "#f5f5f5", color: "#555",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer",
+        padding: "10px 20px", background: "#F8F6F2", color: "#6B6B6B",
+        border: "none", borderRadius: "8px", fontWeight: 600, fontSize: "14px", cursor: "pointer",
     },
 };
 
