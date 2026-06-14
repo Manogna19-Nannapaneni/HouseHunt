@@ -8,9 +8,7 @@ const AdminUsers = () => {
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
 
-    useEffect(() => {
-        fetchUsers();
-    }, []);
+    useEffect(() => { fetchUsers(); }, []);
 
     const fetchUsers = async () => {
         try {
@@ -23,31 +21,38 @@ const AdminUsers = () => {
         }
     };
 
-    const filtered = users.filter(
-        (u) =>
-            u.name.toLowerCase().includes(search.toLowerCase()) ||
-            u.email.toLowerCase().includes(search.toLowerCase())
+    const filtered = users.filter((u) =>
+        u.name.toLowerCase().includes(search.toLowerCase()) ||
+        u.email.toLowerCase().includes(search.toLowerCase())
     );
 
     return (
-        <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
+        <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2", minHeight: "100vh" }}>
             <Navbar />
-            <div style={styles.container}>
-                <h2 style={styles.pageTitle}>👥 Users Management</h2>
 
-                {/* Search */}
+            <div style={styles.banner}>
+                <div style={styles.bannerInner}>
+                    <p style={styles.bannerTag}>PLATFORM USERS</p>
+                    <h2 style={styles.bannerTitle}>Users Management</h2>
+                    <div style={styles.goldBar} />
+                </div>
+            </div>
+
+            <div style={styles.container}>
                 <div style={styles.searchWrap}>
                     <input
                         style={styles.searchInput}
-                        placeholder="Search by name or email..."
+                        placeholder="🔍  Search by name or email..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
-                    <span style={styles.totalBadge}>Total: {users.length} users</span>
+                    <div style={styles.totalBadge}>
+                        Total: <strong>{users.length}</strong> users
+                    </div>
                 </div>
 
                 {loading ? (
-                    <p style={{ color: "#888", textAlign: "center", marginTop: "40px" }}>Loading users...</p>
+                    <p style={{ color: "#8A8A8A", textAlign: "center", marginTop: "40px" }}>Loading users...</p>
                 ) : filtered.length === 0 ? (
                     <div style={styles.empty}>No users found</div>
                 ) : (
@@ -67,17 +72,13 @@ const AdminUsers = () => {
                                     <tr key={user._id} style={index % 2 === 0 ? styles.trEven : styles.trOdd}>
                                         <td style={styles.td}>{index + 1}</td>
                                         <td style={styles.td}>
-                                            <div style={styles.avatar}>
-                                                <div style={styles.avatarIcon}>
-                                                    {user.name.charAt(0).toUpperCase()}
-                                                </div>
-                                                <span style={{ fontWeight: 600 }}>{user.name}</span>
+                                            <div style={styles.userRow}>
+                                                <div style={styles.avatar}>{user.name.charAt(0).toUpperCase()}</div>
+                                                <span style={{ fontWeight: 600, color: "#1B3A6B" }}>{user.name}</span>
                                             </div>
                                         </td>
                                         <td style={styles.td}>{user.email}</td>
-                                        <td style={styles.td}>
-                                            {new Date(user.createdAt).toLocaleDateString()}
-                                        </td>
+                                        <td style={styles.td}>{new Date(user.createdAt).toLocaleDateString()}</td>
                                         <td style={styles.td}>
                                             <span style={styles.roleBadge}>User</span>
                                         </td>
@@ -93,50 +94,26 @@ const AdminUsers = () => {
 };
 
 const styles = {
-    container: { maxWidth: "1000px", margin: "0 auto", padding: "40px 20px" },
-    pageTitle: { fontSize: "26px", fontWeight: 700, color: "#1a1a1a", marginBottom: "24px" },
-    searchWrap: {
-        display: "flex", justifyContent: "space-between", alignItems: "center",
-        marginBottom: "20px", gap: "16px", flexWrap: "wrap",
-    },
-    searchInput: {
-        flex: 1, padding: "10px 16px", border: "1px solid #ddd",
-        borderRadius: "8px", fontSize: "14px", outline: "none",
-        maxWidth: "400px",
-    },
-    totalBadge: {
-        background: "#e8f0fe", color: "#1a73e8", padding: "8px 16px",
-        borderRadius: "8px", fontWeight: 600, fontSize: "14px",
-    },
-    tableWrap: {
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflowX: "auto",
-    },
+    banner: { background: "linear-gradient(135deg, #0F2240 0%, #1B3A6B 100%)", padding: "40px 60px" },
+    bannerInner: { maxWidth: "1100px", margin: "0 auto" },
+    bannerTag: { fontSize: "11px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "8px" },
+    bannerTitle: { fontSize: "28px", fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display', serif", marginBottom: "12px" },
+    goldBar: { width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)" },
+    container: { maxWidth: "1100px", margin: "0 auto", padding: "40px 20px" },
+    searchWrap: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", gap: "16px", flexWrap: "wrap" },
+    searchInput: { flex: 1, padding: "13px 18px", border: "2px solid #E8E4DD", borderRadius: "10px", fontSize: "14px", outline: "none", maxWidth: "420px", background: "#fff" },
+    totalBadge: { background: "rgba(201,168,76,0.1)", border: "1px solid rgba(201,168,76,0.3)", color: "#C9A84C", padding: "10px 20px", borderRadius: "100px", fontSize: "14px" },
+    tableWrap: { background: "#fff", borderRadius: "14px", boxShadow: "0 4px 16px rgba(27,58,107,0.08)", overflowX: "auto", border: "1px solid #F0EDE8" },
     table: { width: "100%", borderCollapse: "collapse" },
-    thead: { background: "#f8f9fa" },
-    th: {
-        padding: "14px 16px", textAlign: "left", fontWeight: 700,
-        color: "#333", fontSize: "14px", borderBottom: "2px solid #e0e0e0",
-    },
-    td: { padding: "14px 16px", fontSize: "14px", color: "#444" },
+    thead: { background: "#F8F6F2" },
+    th: { padding: "16px 20px", textAlign: "left", fontWeight: 700, color: "#1B3A6B", fontSize: "12px", letterSpacing: "1px", borderBottom: "2px solid #F0EDE8" },
+    td: { padding: "16px 20px", fontSize: "14px", color: "#2C2C2C" },
     trEven: { background: "#fff" },
-    trOdd: { background: "#fafafa" },
-    avatar: { display: "flex", alignItems: "center", gap: "10px" },
-    avatarIcon: {
-        width: "34px", height: "34px", borderRadius: "50%",
-        background: "#1a73e8", color: "#fff", fontWeight: 700,
-        fontSize: "15px", display: "flex", alignItems: "center", justifyContent: "center",
-    },
-    roleBadge: {
-        background: "#e8f0fe", color: "#1a73e8",
-        padding: "4px 12px", borderRadius: "20px",
-        fontSize: "13px", fontWeight: 600,
-    },
-    empty: {
-        textAlign: "center", padding: "60px", color: "#888",
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
-    },
+    trOdd: { background: "#FAFAF8" },
+    userRow: { display: "flex", alignItems: "center", gap: "12px" },
+    avatar: { width: "36px", height: "36px", borderRadius: "50%", background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)", color: "#C9A84C", fontWeight: 700, fontSize: "15px", display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid rgba(201,168,76,0.3)" },
+    roleBadge: { background: "#EEF2FF", color: "#1B3A6B", padding: "5px 14px", borderRadius: "100px", fontSize: "12px", fontWeight: 600 },
+    empty: { textAlign: "center", padding: "60px", color: "#8A8A8A", background: "#fff", borderRadius: "14px", boxShadow: "0 4px 16px rgba(27,58,107,0.06)" },
 };
 
 export default AdminUsers;
