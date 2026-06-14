@@ -10,9 +10,7 @@ const AdminBookings = () => {
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
 
-    useEffect(() => {
-        fetchBookings();
-    }, []);
+    useEffect(() => { fetchBookings(); }, []);
 
     const fetchBookings = async () => {
         try {
@@ -33,61 +31,43 @@ const AdminBookings = () => {
         return matchesStatus && matchesFrom && matchesTo;
     });
 
-    const statusBadge = (status) => {
-        const map = {
-            Pending: { bg: "#fff8e1", color: "#f57c00" },
-            Approved: { bg: "#e8f5e9", color: "#2e7d32" },
-            Rejected: { bg: "#ffebee", color: "#c62828" },
-        };
-        const s = map[status] || map.Pending;
-        return (
-            <span style={{
-                background: s.bg, color: s.color,
-                padding: "4px 12px", borderRadius: "20px",
-                fontSize: "13px", fontWeight: 600,
-            }}>
-                {status}
-            </span>
-        );
-    };
+    const statusStyle = (status) => ({
+        Pending: { bg: "rgba(201,168,76,0.1)", color: "#C9A84C" },
+        Approved: { bg: "#E8F5E9", color: "#2E7D32" },
+        Rejected: { bg: "#FFEBEE", color: "#C62828" },
+    }[status] || { bg: "#F8F6F2", color: "#8A8A8A" });
 
     return (
-        <div style={{ fontFamily: "Inter, sans-serif", background: "#f0f4f8", minHeight: "100vh" }}>
+        <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2", minHeight: "100vh" }}>
             <Navbar />
-            <div style={styles.container}>
-                <h2 style={styles.pageTitle}>📅 Bookings Management</h2>
 
-                {/* Date Range Filter */}
-                <div style={styles.dateRow}>
+            <div style={styles.banner}>
+                <div style={styles.bannerInner}>
+                    <p style={styles.bannerTag}>ALL APPOINTMENTS</p>
+                    <h2 style={styles.bannerTitle}>Bookings Management</h2>
+                    <div style={styles.goldBar} />
+                </div>
+            </div>
+
+            <div style={styles.container}>
+                {/* Date Filters */}
+                <div style={styles.filterRow}>
                     <div style={styles.dateField}>
-                        <label style={styles.dateLabel}>From Date</label>
-                        <input
-                            type="date"
-                            style={styles.dateInput}
-                            value={fromDate}
-                            onChange={(e) => setFromDate(e.target.value)}
-                        />
+                        <label style={styles.dateLabel}>FROM DATE</label>
+                        <input type="date" style={styles.dateInput} value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
                     </div>
                     <div style={styles.dateField}>
-                        <label style={styles.dateLabel}>To Date</label>
-                        <input
-                            type="date"
-                            style={styles.dateInput}
-                            value={toDate}
-                            onChange={(e) => setToDate(e.target.value)}
-                        />
+                        <label style={styles.dateLabel}>TO DATE</label>
+                        <input type="date" style={styles.dateInput} value={toDate} onChange={(e) => setToDate(e.target.value)} />
                     </div>
                     {(fromDate || toDate) && (
-                        <button
-                            style={styles.clearBtn}
-                            onClick={() => { setFromDate(""); setToDate(""); }}
-                        >
+                        <button style={styles.clearBtn} onClick={() => { setFromDate(""); setToDate(""); }}>
                             Clear Dates
                         </button>
                     )}
                 </div>
 
-                {/* Filter Tabs */}
+                {/* Status Tabs */}
                 <div style={styles.tabs}>
                     {["all", "Pending", "Approved", "Rejected"].map((tab) => (
                         <button
@@ -101,7 +81,7 @@ const AdminBookings = () => {
                 </div>
 
                 {loading ? (
-                    <p style={{ color: "#888", textAlign: "center", marginTop: "40px" }}>Loading bookings...</p>
+                    <p style={{ color: "#8A8A8A", textAlign: "center", marginTop: "40px" }}>Loading bookings...</p>
                 ) : filtered.length === 0 ? (
                     <div style={styles.empty}>No bookings found</div>
                 ) : (
@@ -110,39 +90,40 @@ const AdminBookings = () => {
                             <thead>
                                 <tr style={styles.thead}>
                                     <th style={styles.th}>#</th>
-                                    <th style={styles.th}>User</th>
+                                    <th style={styles.th}>Guest</th>
                                     <th style={styles.th}>Phone</th>
                                     <th style={styles.th}>Property</th>
-                                    <th style={styles.th}>Type</th>
+                                    <th style={styles.th}>Appointment</th>
                                     <th style={styles.th}>Status</th>
                                     <th style={styles.th}>Date</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {filtered.map((booking, index) => (
-                                    <tr key={booking._id} style={index % 2 === 0 ? styles.trEven : styles.trOdd}>
-                                        <td style={styles.td}>{index + 1}</td>
-                                        <td style={styles.td}>
-                                            <div style={{ fontWeight: 600 }}>{booking.userName}</div>
-                                            <div style={{ fontSize: "12px", color: "#888" }}>
-                                                {booking.userId?.email}
-                                            </div>
-                                        </td>
-                                        <td style={styles.td}>{booking.phone}</td>
-                                        <td style={styles.td}>
-                                            {booking.propertyId?.propertyAddress || "N/A"}
-                                        </td>
-                                        <td style={styles.td}>
-                                            <span style={styles.typeBadge}>
-                                                {booking.propertyId?.propertyType || "N/A"}
-                                            </span>
-                                        </td>
-                                        <td style={styles.td}>{statusBadge(booking.bookingStatus)}</td>
-                                        <td style={styles.td}>
-                                            {new Date(booking.createdAt).toLocaleDateString()}
-                                        </td>
-                                    </tr>
-                                ))}
+                                {filtered.map((booking, index) => {
+                                    const s = statusStyle(booking.bookingStatus);
+                                    return (
+                                        <tr key={booking._id} style={index % 2 === 0 ? styles.trEven : styles.trOdd}>
+                                            <td style={styles.td}>{index + 1}</td>
+                                            <td style={styles.td}>
+                                                <div style={{ fontWeight: 600, color: "#1B3A6B" }}>{booking.userName}</div>
+                                                <div style={{ fontSize: "12px", color: "#8A8A8A" }}>{booking.userId?.email}</div>
+                                            </td>
+                                            <td style={styles.td}>{booking.phone}</td>
+                                            <td style={styles.td}>
+                                                <div style={{ fontWeight: 500, color: "#2C2C2C", fontSize: "13px" }}>{booking.propertyId?.propertyAddress || "N/A"}</div>
+                                                <span style={styles.typeBadge}>{booking.propertyId?.propertyType || "N/A"}</span>
+                                            </td>
+                                            <td style={styles.td}>
+                                                <div style={{ fontSize: "13px", color: "#1B3A6B", fontWeight: 600 }}>{booking.preferredDate || "N/A"}</div>
+                                                <div style={{ fontSize: "12px", color: "#8A8A8A" }}>{booking.preferredTime || "N/A"}</div>
+                                            </td>
+                                            <td style={styles.td}>
+                                                <span style={{ ...styles.statusBadge, background: s.bg, color: s.color }}>{booking.bookingStatus}</span>
+                                            </td>
+                                            <td style={styles.td}>{new Date(booking.createdAt).toLocaleDateString()}</td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
@@ -153,52 +134,30 @@ const AdminBookings = () => {
 };
 
 const styles = {
+    banner: { background: "linear-gradient(135deg, #0F2240 0%, #1B3A6B 100%)", padding: "40px 60px" },
+    bannerInner: { maxWidth: "1100px", margin: "0 auto" },
+    bannerTag: { fontSize: "11px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "8px" },
+    bannerTitle: { fontSize: "28px", fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display', serif", marginBottom: "12px" },
+    goldBar: { width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)" },
     container: { maxWidth: "1100px", margin: "0 auto", padding: "40px 20px" },
-    pageTitle: { fontSize: "26px", fontWeight: 700, color: "#1a1a1a", marginBottom: "24px" },
-    dateRow: {
-        display: "flex", gap: "16px", alignItems: "flex-end",
-        marginBottom: "16px", flexWrap: "wrap",
-    },
+    filterRow: { display: "flex", gap: "16px", alignItems: "flex-end", marginBottom: "20px", flexWrap: "wrap" },
     dateField: { display: "flex", flexDirection: "column", gap: "6px" },
-    dateLabel: { fontSize: "13px", fontWeight: 600, color: "#555" },
-    dateInput: {
-        padding: "9px 12px", border: "1px solid #ddd",
-        borderRadius: "8px", fontSize: "14px", outline: "none",
-    },
-    clearBtn: {
-        padding: "9px 18px", background: "#ffebee", color: "#c62828",
-        border: "none", borderRadius: "8px", fontWeight: 600,
-        fontSize: "14px", cursor: "pointer", alignSelf: "flex-end",
-    },
+    dateLabel: { fontSize: "11px", fontWeight: 700, color: "#1B3A6B", letterSpacing: "1px" },
+    dateInput: { padding: "11px 14px", border: "2px solid #E8E4DD", borderRadius: "10px", fontSize: "14px", outline: "none", background: "#fff" },
+    clearBtn: { padding: "11px 20px", background: "#FFEBEE", color: "#C62828", border: "none", borderRadius: "10px", fontWeight: 600, fontSize: "13px", cursor: "pointer", alignSelf: "flex-end" },
     tabs: { display: "flex", gap: "10px", marginBottom: "24px", flexWrap: "wrap" },
-    tab: {
-        padding: "10px 22px", border: "2px solid #ddd", borderRadius: "8px",
-        background: "#fff", color: "#555", fontWeight: 600, fontSize: "14px", cursor: "pointer",
-    },
-    activeTab: { border: "2px solid #1a73e8", background: "#e8f0fe", color: "#1a73e8" },
-    tableWrap: {
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)", overflowX: "auto",
-    },
+    tab: { padding: "10px 22px", border: "2px solid #E8E4DD", borderRadius: "100px", background: "#fff", color: "#6B6B6B", fontWeight: 600, fontSize: "14px", cursor: "pointer" },
+    activeTab: { border: "2px solid #1B3A6B", background: "#1B3A6B", color: "#fff" },
+    tableWrap: { background: "#fff", borderRadius: "14px", boxShadow: "0 4px 16px rgba(27,58,107,0.08)", overflowX: "auto", border: "1px solid #F0EDE8" },
     table: { width: "100%", borderCollapse: "collapse" },
-    thead: { background: "#f8f9fa" },
-    th: {
-        padding: "14px 16px", textAlign: "left", fontWeight: 700,
-        color: "#333", fontSize: "14px", borderBottom: "2px solid #e0e0e0",
-    },
-    td: { padding: "14px 16px", fontSize: "14px", color: "#444" },
+    thead: { background: "#F8F6F2" },
+    th: { padding: "16px 20px", textAlign: "left", fontWeight: 700, color: "#1B3A6B", fontSize: "12px", letterSpacing: "1px", borderBottom: "2px solid #F0EDE8" },
+    td: { padding: "16px 20px", fontSize: "14px", color: "#2C2C2C" },
     trEven: { background: "#fff" },
-    trOdd: { background: "#fafafa" },
-    typeBadge: {
-        background: "#e8f0fe", color: "#1a73e8",
-        padding: "3px 10px", borderRadius: "20px",
-        fontSize: "12px", fontWeight: 600,
-    },
-    empty: {
-        textAlign: "center", padding: "60px", color: "#888",
-        background: "#fff", borderRadius: "12px",
-        boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
-    },
+    trOdd: { background: "#FAFAF8" },
+    typeBadge: { display: "inline-block", background: "#EEF2FF", color: "#1B3A6B", padding: "3px 10px", borderRadius: "100px", fontSize: "11px", fontWeight: 600, marginTop: "4px" },
+    statusBadge: { padding: "5px 14px", borderRadius: "100px", fontSize: "12px", fontWeight: 700 },
+    empty: { textAlign: "center", padding: "60px", color: "#8A8A8A", background: "#fff", borderRadius: "14px", boxShadow: "0 4px 16px rgba(27,58,107,0.06)" },
 };
 
 export default AdminBookings;
