@@ -172,6 +172,17 @@ const AdminProperties = () => {
                                                     {property.additionalInfo.length > 150 ? "..." : ""}
                                                 </p>
                                             )}
+                                            <p style={styles.meta}>
+                                                📍
+                                                <a
+                                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(property.propertyAddress)}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={{ color: "#C9A84C", fontWeight: 600, fontSize: "13px" }}
+                                                >
+                                                    Verify on Google Maps →
+                                                </a>
+                                            </p>
                                             {property.adminNote && (
                                                 <p style={{ color: "#888", fontSize: "13px", marginTop: "6px" }}>
                                                     📝 Admin note: {property.adminNote}
@@ -222,7 +233,7 @@ const AdminProperties = () => {
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 
