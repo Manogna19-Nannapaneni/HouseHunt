@@ -18,6 +18,13 @@ const propertySchema = new mongoose.Schema(
         publicId: { type: String, required: true },
       },
     ],
+    documents: [
+      {
+        documentUrl: { type: String, required: true },
+        publicId: { type: String, required: true },
+        documentName: { type: String, required: true },
+      },
+    ],
     additionalInfo: { type: String },
     contactNumber: { type: String, required: true },
     isActive: { type: Boolean, default: true },
@@ -27,6 +34,13 @@ const propertySchema = new mongoose.Schema(
       default: "pending",
     },
     adminNote: { type: String, default: "" },
+    verificationChecklist: {
+      imagesGenuine: { type: Boolean, default: false },
+      addressVerified: { type: Boolean, default: false },
+      priceReasonable: { type: Boolean, default: false },
+      contactVerified: { type: Boolean, default: false },
+      documentsVerified: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );
