@@ -67,5 +67,33 @@ router.put("/:id/images", protect, (req, res, next) => {
     res.status(500).json({ message: err.message });
   }
 });
+// Add document upload route
+router.post("/:id/documents", protect, (req, res, next) => {
+  upload.array("documents", 5)(req, res, (err) => {
+    if (err) {
+      return res.status(500).json({ message: err.message || "Document upload failed" });
+    }
+    next();
+  });
+}, async (req, res) => {
+  try {
+    const Property = require("../schemas/Property");
+    const property = await Property.findById(req.params.id);
+    if (!property) return res.status(404).json({ message: "Property not found" });
+    if (property.ownerId.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+    const newDocs = req.files?.map((file) => ({
+      documentUrl: file.path,
+      publicId: file.filename,
+      documentName: file.originalname,
+    })) || [];
+    property.documents = [...(property.documents || []), ...newDocs];
+    await property.save();
+    res.json({ message: "Documents uploaded", property });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 
 module.exports = router;
