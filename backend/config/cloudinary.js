@@ -11,17 +11,19 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
   params: async (req, file) => {
+    const isDocument = file.mimetype === "application/pdf" ||
+      file.fieldname === "documents";
     return {
-      folder: "househunt/properties",
-      public_id: `property_${Date.now()}_${Math.random().toString(36).substring(7)}`,
-      resource_type: "image",
+      folder: isDocument ? "househunt/documents" : "househunt/properties",
+      public_id: `${file.fieldname}_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+      resource_type: isDocument ? "raw" : "image",
     };
   },
 });
 
 const upload = multer({
   storage,
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB per file
+  limits: { fileSize: 10 * 1024 * 1024 },
 });
 
 module.exports = { cloudinary, upload };
