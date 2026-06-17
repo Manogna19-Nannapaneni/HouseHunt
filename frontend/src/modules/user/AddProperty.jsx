@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Navbar from "../../components/Navbar";
 import API from "../../utils/api";
-const [documents, setDocuments] = useState([]);
-const [docNames, setDocNames] = useState([]);
+
 const AddProperty = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [images, setImages] = useState([]);
     const [previews, setPreviews] = useState([]);
+    const [documents, setDocuments] = useState([]);
+    const [docNames, setDocNames] = useState([]);
     const [formData, setFormData] = useState({
         propertyType: "House",
         propertyAdType: "Rent",
@@ -243,12 +244,13 @@ const styles = {
     removeBtn: { position: "absolute", top: "-8px", right: "-8px", background: "#C62828", color: "#fff", border: "none", borderRadius: "50%", width: "22px", height: "22px", fontSize: "12px", cursor: "pointer", fontWeight: 700 },
     imgCount: { color: "#2E7D32", fontSize: "14px", fontWeight: 600, marginBottom: "24px" },
     btnSubmit: { width: "100%", padding: "15px", background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)", color: "#fff", border: "none", borderRadius: "10px", fontSize: "16px", fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 16px rgba(27,58,107,0.3)" },
-};
-docItem: {
-    display: "flex", justifyContent: "space-between", alignItems: "center",
+    docItem: {
+        display: "flex", justifyContent: "space-between", alignItems: "center",
         padding: "10px 14px", background: "#F8F6F2", borderRadius: "8px",
-            marginBottom: "8px", fontSize: "13px", color: "#1B3A6B",
-                border: "1px solid #E8E4DD",
-},
+        marginBottom: "8px", fontSize: "13px", color: "#1B3A6B",
+        border: "1px solid #E8E4DD",
+    },
+
+};
 
 export default AddProperty;

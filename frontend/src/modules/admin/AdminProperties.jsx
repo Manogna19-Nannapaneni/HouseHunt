@@ -5,6 +5,7 @@ import Navbar from "../../components/Navbar";
 import API from "../../utils/api";
 
 const AdminProperties = () => {
+    const [checklistMap, setChecklistMap] = useState({});
     const [properties, setProperties] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState("pending");
@@ -29,16 +30,19 @@ const AdminProperties = () => {
 
     const handleApprove = async (id) => {
         try {
+            // Save checklist first
+            if (checklistMap[id]) {
+                await API.put(`/admin/properties/${id}/checklist`, checklistMap[id]);
+            }
             await API.put(`/admin/properties/${id}/approve`, { note: noteMap[id] || "" });
             setProperties(properties.map((p) =>
                 p._id === id ? { ...p, status: "approved" } : p
             ));
-            toast.success("Property approved and is now live!");
+            toast.success("Property verified and approved!");
         } catch (err) {
             toast.error("Failed to approve");
         }
     };
-
     const handleReject = async (id) => {
         try {
             await API.put(`/admin/properties/${id}/reject`, { note: noteMap[id] || "" });
@@ -191,32 +195,153 @@ const AdminProperties = () => {
                                         </div>
                                     </div>
 
-                                    {/* Admin Actions */}
                                     {property.status === "pending" && (
                                         <div style={styles.actionBox}>
+
+                                            {/* Verification Checklist */}
+                                            <div style={styles.checklistBox}>
+                                                <p style={styles.checklistTitle}>✅ Verification Checklist</p>
+
+                                                <div style={styles.checklistGrid}>
+                                                    {[
+                                                        { key: "imagesGenuine", label: "Images look genuine" },
+                                                        { key: "addressVerified", label: "Address verified on Maps" },
+                                                        { key: "priceReasonable", label: "Price is reasonable" },
+                                                        { key: "contactVerified", label: "Contact number verified" },
+                                                        { key: "documentsVerified", label: "Documents verified" },
+                                                    ].map((item) => (
+                                                        <label key={item.key} style={styles.checklistItem}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={checklistMap[property._id]?.[item.key] || false}
+                                                                onChange={(e) =>
+                                                                    setChecklistMap({
+                                                                        ...checklistMap,
+                                                                        [property._id]: {
+                                                                            ...checklistMap[property._id],
+                                                                            [item.key]: e.target.checked,
+                                                                        },
+                                                                    })
+                                                                }
+                                                                style={{
+                                                                    marginRight: "8px",
+                                                                    accentColor: "#C9A84C",
+                                                                }}
+                                                            />
+                                                            {item.label}
+                                                        </label>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            {/* Documents */}
+                                            {property.documents?.length > 0 && (
+                                                <div style={styles.docsBox}>
+                                                    <p style={styles.checklistTitle}>
+                                                        📄 Submitted Documents
+                                                    </p>
+
+                                                    <div
+                                                        style={{
+                                                            display: "flex",
+                                                            gap: "10px",
+                                                            flexWrap: "wrap",
+                                                        }}
+                                                    >
+                                                        {property.documents.map((doc, i) => (
+                                                            <a
+                                                                key={i}
+                                                                href={doc.documentUrl}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                style={styles.docLink}
+                                                            >
+                                                                📄 {doc.documentName}
+                                                            </a>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {!property.documents?.length && (
+                                                <p
+                                                    style={{
+                                                        color: "#8A8A8A",
+                                                        fontSize: "13px",
+                                                        marginBottom: "14px",
+                                                    }}
+                                                >
+                                                    ⚠️ No documents submitted by owner
+                                                </p>
+                                            )}
+
+                                            {/* Maps Link */}
+                                            <p style={{ marginBottom: "14px" }}>
+                                                <a
+                                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                                        property.propertyAddress
+                                                    )}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    style={styles.mapsLink}
+                                                >
+                                                    🗺️ Verify Address on Google Maps →
+                                                </a>
+                                            </p>
+
+                                            {/* Admin Note */}
                                             <input
                                                 style={styles.noteInput}
-                                                placeholder="Add a note (optional)..."
+                                                placeholder="Add admin note (optional)..."
                                                 value={noteMap[property._id] || ""}
-                                                onChange={(e) => setNoteMap({ ...noteMap, [property._id]: e.target.value })}
+                                                onChange={(e) =>
+                                                    setNoteMap({
+                                                        ...noteMap,
+                                                        [property._id]: e.target.value,
+                                                    })
+                                                }
                                             />
+
                                             <div style={styles.actionBtns}>
-                                                <button style={styles.btnView} onClick={() => navigate(`/properties/${property._id}`)}>
+                                                <button
+                                                    style={styles.btnView}
+                                                    onClick={() =>
+                                                        navigate(`/properties/${property._id}`)
+                                                    }
+                                                >
                                                     👁 View Full
                                                 </button>
-                                                <button style={styles.btnApprove} onClick={() => handleApprove(property._id)}>
+
+                                                <button
+                                                    style={styles.btnApprove}
+                                                    onClick={() =>
+                                                        handleApprove(property._id)
+                                                    }
+                                                >
                                                     ✅ Approve & Publish
                                                 </button>
-                                                <button style={styles.btnReject} onClick={() => handleReject(property._id)}>
+
+                                                <button
+                                                    style={styles.btnReject}
+                                                    onClick={() =>
+                                                        handleReject(property._id)
+                                                    }
+                                                >
                                                     ❌ Reject
                                                 </button>
-                                                <button style={styles.btnDelete} onClick={() => handleDelete(property._id)}>
+
+                                                <button
+                                                    style={styles.btnDelete}
+                                                    onClick={() =>
+                                                        handleDelete(property._id)
+                                                    }
+                                                >
                                                     🗑 Delete
                                                 </button>
                                             </div>
+
                                         </div>
                                     )}
-
                                     {property.status !== "pending" && (
                                         <div style={styles.actionBtns}>
                                             <button style={styles.btnView} onClick={() => navigate(`/properties/${property._id}`)}>
@@ -231,8 +356,9 @@ const AdminProperties = () => {
                             </div>
                         ))}
                     </div>
-                )}
-            </div>
+                )
+                }
+            </div >
         </div >
     );
 };
@@ -305,6 +431,34 @@ const styles = {
         textAlign: "center", padding: "60px", color: "#888",
         background: "#fff", borderRadius: "12px",
         boxShadow: "0 2px 12px rgba(0,0,0,0.07)",
+    },
+    checklistBox: {
+        background: "#F8F6F2", borderRadius: "10px",
+        padding: "16px 20px", marginBottom: "14px",
+        border: "1px solid #F0EDE8",
+    },
+    checklistTitle: {
+        fontWeight: 700, fontSize: "13px", color: "#1B3A6B",
+        marginBottom: "12px", letterSpacing: "0.5px",
+    },
+    checklistGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" },
+    checklistItem: {
+        display: "flex", alignItems: "center",
+        fontSize: "13px", color: "#2C2C2C", cursor: "pointer",
+        fontWeight: 500,
+    },
+    docsBox: {
+        background: "#EEF2FF", borderRadius: "10px",
+        padding: "14px 20px", marginBottom: "14px",
+    },
+    docLink: {
+        padding: "8px 14px", background: "#fff", color: "#1B3A6B",
+        border: "1px solid #C9A84C", borderRadius: "8px",
+        textDecoration: "none", fontSize: "13px", fontWeight: 600,
+    },
+    mapsLink: {
+        color: "#C9A84C", fontWeight: 700, fontSize: "13px",
+        textDecoration: "none",
     },
 };
 
