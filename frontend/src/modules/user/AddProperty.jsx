@@ -18,6 +18,13 @@ const AddProperty = () => {
         contactNumber: "",
         additionalInfo: "",
     });
+    const handleDocuments = (e) => {
+        const files = Array.from(e.target.files);
+        if (files.length > 5) { toast.error("Maximum 5 documents allowed"); return; }
+        setDocuments(files);
+        setDocNames(files.map((f) => f.name));
+        toast.info(`${files.length} document(s) selected`);
+    };
 
     const handleChange = (e) =>
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -45,7 +52,19 @@ const AddProperty = () => {
             const form = new FormData();
             Object.keys(formData).forEach((key) => form.append(key, formData[key]));
             images.forEach((img) => form.append("images", img));
-            await API.post("/properties", form, { headers: { "Content-Type": "multipart/form-data" } });
+            const { data: newProperty } = await API.post("/properties", form, {
+                headers: { "Content-Type": "multipart/form-data" },
+            });
+
+            // Upload documents if any
+            if (documents.length > 0) {
+                const docForm = new FormData();
+                documents.forEach((doc) => docForm.append("documents", doc));
+                await API.post(`/properties/${newProperty._id}/documents`, docForm, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                });
+            }
+
             toast.success("Property submitted for admin approval!");
             navigate("/my-properties");
         } catch (err) {
@@ -133,7 +152,38 @@ const AddProperty = () => {
                                 <div style={styles.uploadSubtext}>JPG, PNG, WEBP — Max 10 images, 10MB each</div>
                             </label>
                         </div>
+                        {/* Document Upload */}
+                        <div style={styles.sectionLabel}>OWNERSHIP DOCUMENTS (OPTIONAL)</div>
+                        <div style={styles.divider} />
 
+                        <div style={{ ...styles.uploadArea, borderColor: "#1B3A6B" }}>
+                            <input
+                                type="file"
+                                multiple
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                onChange={handleDocuments}
+                                id="docUpload"
+                                style={{ display: "none" }}
+                            />
+                            <label htmlFor="docUpload" style={styles.uploadLabel}>
+                                <div style={styles.uploadIcon}>📄</div>
+                                <div style={styles.uploadText}>Upload Ownership Proof</div>
+                                <div style={styles.uploadSubtext}>
+                                    Property deed, rent agreement, or government ID — PDF or image, max 5 files
+                                </div>
+                            </label>
+                        </div>
+
+                        {docNames.length > 0 && (
+                            <div style={{ marginTop: "12px" }}>
+                                {docNames.map((name, i) => (
+                                    <div key={i} style={styles.docItem}>
+                                        <span>📄 {name}</span>
+                                        <span style={{ color: "#2E7D32", fontWeight: 600 }}>✓ Ready</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                         {previews.length > 0 && (
                             <div style={styles.previewGrid}>
                                 {previews.map((src, i) => (
@@ -194,5 +244,11 @@ const styles = {
     imgCount: { color: "#2E7D32", fontSize: "14px", fontWeight: 600, marginBottom: "24px" },
     btnSubmit: { width: "100%", padding: "15px", background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)", color: "#fff", border: "none", borderRadius: "10px", fontSize: "16px", fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 16px rgba(27,58,107,0.3)" },
 };
+docItem: {
+    display: "flex", justifyContent: "space-between", alignItems: "center",
+        padding: "10px 14px", background: "#F8F6F2", borderRadius: "8px",
+            marginBottom: "8px", fontSize: "13px", color: "#1B3A6B",
+                border: "1px solid #E8E4DD",
+},
 
 export default AddProperty;
