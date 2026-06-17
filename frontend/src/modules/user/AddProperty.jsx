@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Navbar from "../../components/Navbar";
 import API from "../../utils/api";
-
+const [documents, setDocuments] = useState([]);
+const [docNames, setDocNames] = useState([]);
 const AddProperty = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
