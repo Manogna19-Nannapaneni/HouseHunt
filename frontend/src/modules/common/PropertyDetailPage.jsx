@@ -21,7 +21,24 @@ const PropertyDetailPage = () => {
     const [isWishlisted, setIsWishlisted] = useState(false);
     const [bookedSlots, setBookedSlots] = useState([]);
     const [selectedDate, setSelectedDate] = useState("");
-
+    const [reviews, setReviews] = useState([]);
+    const [avgRating, setAvgRating] = useState(0);
+    const [totalReviews, setTotalReviews] = useState(0);
+    const [showReviewForm, setShowReviewForm] = useState(false);
+    const [reviewRating, setReviewRating] = useState(5);
+    const [reviewComment, setReviewComment] = useState("");
+    const [submittingReview, setSubmittingReview] = useState(false);
+    useEffect(() => {
+        const fetchReviews = async () => {
+            try {
+                const { data } = await API.get(`/reviews/${id}`);
+                setReviews(data.reviews);
+                setAvgRating(data.avgRating);
+                setTotalReviews(data.total);
+            } catch (err) { }
+        };
+        fetchReviews();
+    }, [id]);
     useEffect(() => {
         const fetchProperty = async () => {
             try {
@@ -57,7 +74,59 @@ const PropertyDetailPage = () => {
         };
         fetchBookedSlots();
     }, [id]);
+    const handleReviewSubmit = async () => {
+        if (!reviewComment.trim()) { toast.error("Please write a comment"); return; }
+        setSubmittingReview(true);
+        try {
+            const { data } = await API.post(`/reviews/${id}`, {
+                rating: reviewRating,
+                comment: reviewComment,
+            });
+            setReviews([data, ...reviews]);
+            setTotalReviews(totalReviews + 1);
+            setAvgRating(((avgRating * totalReviews) + reviewRating) / (totalReviews + 1));
+            setShowReviewForm(false);
+            setReviewComment("");
+            setReviewRating(5);
+            toast.success("Review submitted!");
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Failed to submit review");
+        } finally {
+            setSubmittingReview(false);
+        }
+    };
 
+    const handleDeleteReview = async (reviewId) => {
+        try {
+            await API.delete(`/reviews/${reviewId}`);
+            setReviews(reviews.filter((r) => r._id !== reviewId));
+            setTotalReviews(totalReviews - 1);
+            toast.success("Review deleted");
+        } catch (err) {
+            toast.error("Failed to delete review");
+        }
+    };
+
+    const renderStars = (rating, interactive = false, onSelect = null) => {
+        return (
+            <div style={{ display: "flex", gap: "4px" }}>
+                {[1, 2, 3, 4, 5].map((star) => (
+                    <span
+                        key={star}
+                        style={{
+                            fontSize: interactive ? "28px" : "16px",
+                            cursor: interactive ? "pointer" : "default",
+                            color: star <= rating ? "#C9A84C" : "#E0D9CC",
+                            transition: "color 0.1s",
+                        }}
+                        onClick={() => interactive && onSelect && onSelect(star)}
+                    >
+                        ★
+                    </span>
+                ))}
+            </div>
+        );
+    };
     const handleBook = async () => {
         if (!userInfo) { navigate("/login"); return; }
         if (!phone) { toast.error("Please enter your phone number"); return; }
