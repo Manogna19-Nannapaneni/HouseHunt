@@ -356,7 +356,101 @@ const PropertyDetailPage = () => {
         </div>
     );
 };
+{/* Reviews Section */ }
+<div style={styles.reviewsSection}>
+    {/* Rating Summary */}
+    <div style={styles.ratingHeader}>
+        <div>
+            <p style={styles.sectionTag}>GUEST REVIEWS</p>
+            <h3 style={styles.reviewTitle}>Ratings & Reviews</h3>
+            <div style={styles.goldBarSmall} />
+        </div>
+        {userInfo && (
+            <button
+                style={styles.btnWriteReview}
+                onClick={() => setShowReviewForm(!showReviewForm)}
+            >
+                ✍️ Write Review
+            </button>
+        )}
+    </div>
 
+    {/* Average Rating */}
+    {totalReviews > 0 && (
+        <div style={styles.avgRatingBox}>
+            <div style={styles.avgNumber}>{avgRating}</div>
+            <div>
+                {renderStars(Math.round(avgRating))}
+                <p style={styles.avgLabel}>{totalReviews} review{totalReviews !== 1 ? "s" : ""}</p>
+            </div>
+        </div>
+    )}
+
+    {/* Review Form */}
+    {showReviewForm && (
+        <div style={styles.reviewForm}>
+            <p style={styles.reviewFormTitle}>Share Your Experience</p>
+            <div style={styles.formField}>
+                <label style={styles.formLabel}>YOUR RATING</label>
+                {renderStars(reviewRating, true, setReviewRating)}
+            </div>
+            <div style={styles.formField}>
+                <label style={styles.formLabel}>YOUR REVIEW</label>
+                <textarea
+                    style={{ ...styles.formInput, height: "90px", resize: "vertical" }}
+                    placeholder="Share your experience with this property..."
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                />
+            </div>
+            <div style={{ display: "flex", gap: "10px" }}>
+                <button style={styles.btnConfirm} onClick={handleReviewSubmit} disabled={submittingReview}>
+                    {submittingReview ? "Submitting..." : "Submit Review"}
+                </button>
+                <button style={styles.btnCancelBook} onClick={() => setShowReviewForm(false)}>
+                    Cancel
+                </button>
+            </div>
+        </div>
+    )}
+
+    {/* Reviews List */}
+    {reviews.length === 0 ? (
+        <div style={styles.noReviews}>
+            <p>⭐ No reviews yet. Be the first to review!</p>
+        </div>
+    ) : (
+        <div style={styles.reviewsList}>
+            {reviews.map((review) => (
+                <div key={review._id} style={styles.reviewCard}>
+                    <div style={styles.reviewTop}>
+                        <div style={styles.reviewAvatar}>
+                            {review.userName?.charAt(0).toUpperCase()}
+                        </div>
+                        <div style={{ flex: 1 }}>
+                            <div style={styles.reviewName}>{review.userName}</div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                                {renderStars(review.rating)}
+                                <span style={styles.reviewDate}>
+                                    {new Date(review.createdAt).toLocaleDateString()}
+                                </span>
+                            </div>
+                        </div>
+                        {(userInfo?._id === review.userId || userInfo?.role === "admin") && (
+                            <button
+                                style={styles.reviewDeleteBtn}
+                                onClick={() => handleDeleteReview(review._id)}
+                            >
+                                ✕
+                            </button>
+                        )}
+                    </div>
+                    <p style={styles.reviewComment}>{review.comment}</p>
+                </div>
+            ))}
+        </div>
+    )}
+</div>
 const styles = {
     breadcrumb: {
         background: "#fff", padding: "14px 40px",
