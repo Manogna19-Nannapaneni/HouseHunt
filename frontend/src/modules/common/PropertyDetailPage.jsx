@@ -355,7 +355,7 @@ const PropertyDetailPage = () => {
             </div>
         </div>
     );
-};
+
 {/* Reviews Section */ }
 <div style={styles.reviewsSection}>
     {/* Rating Summary */}
@@ -451,6 +451,7 @@ const PropertyDetailPage = () => {
         </div>
     )}
 </div>
+};
 const styles = {
     breadcrumb: {
         background: "#fff", padding: "14px 40px",
