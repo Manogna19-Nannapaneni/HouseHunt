@@ -20,7 +20,7 @@ app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/properties", require("./routes/propertyRoutes"));
 app.use("/api/bookings", require("./routes/bookingRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
-
+app.use("/api/reviews", require("./routes/reviewRoutes"));
 app.get("/", (req, res) => res.send("HouseHunt API Running"));
 
 const PORT = process.env.PORT || 5000;
