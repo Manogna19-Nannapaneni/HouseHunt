@@ -563,6 +563,61 @@ const styles = {
         border: "none", borderRadius: "8px", fontWeight: 600,
         fontSize: "14px", cursor: "pointer",
     },
+    reviewsSection: {
+        marginTop: "24px",
+        background: "#fff", borderRadius: "16px", padding: "28px 32px",
+        boxShadow: "0 4px 24px rgba(27,58,107,0.10)",
+        border: "1px solid #F0EDE8",
+    },
+    sectionTag: { fontSize: "11px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "6px" },
+    reviewTitle: { fontSize: "18px", fontWeight: 700, color: "#1B3A6B", fontFamily: "'Playfair Display', serif" },
+    ratingHeader: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "20px" },
+    btnWriteReview: {
+        padding: "10px 18px",
+        background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
+        color: "#1B3A6B", border: "none", borderRadius: "8px",
+        fontWeight: 700, fontSize: "13px", cursor: "pointer",
+    },
+    avgRatingBox: {
+        display: "flex", alignItems: "center", gap: "16px",
+        background: "#F8F6F2", borderRadius: "10px", padding: "16px 20px",
+        marginBottom: "20px",
+    },
+    avgNumber: {
+        fontSize: "48px", fontWeight: 800, color: "#C9A84C",
+        fontFamily: "'Playfair Display', serif", lineHeight: 1,
+    },
+    avgLabel: { color: "#8A8A8A", fontSize: "13px", marginTop: "4px" },
+    reviewForm: {
+        background: "#F8F6F2", borderRadius: "12px", padding: "20px",
+        marginBottom: "20px", border: "1px solid #F0EDE8",
+    },
+    reviewFormTitle: { fontWeight: 700, fontSize: "15px", color: "#1B3A6B", marginBottom: "14px" },
+    noReviews: {
+        textAlign: "center", padding: "32px",
+        color: "#8A8A8A", fontSize: "14px",
+        background: "#F8F6F2", borderRadius: "10px",
+    },
+    reviewsList: { display: "flex", flexDirection: "column", gap: "16px" },
+    reviewCard: {
+        background: "#F8F6F2", borderRadius: "12px", padding: "16px 20px",
+        border: "1px solid #F0EDE8",
+    },
+    reviewTop: { display: "flex", alignItems: "center", gap: "12px", marginBottom: "10px" },
+    reviewAvatar: {
+        width: "38px", height: "38px", borderRadius: "50%",
+        background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)",
+        color: "#C9A84C", fontWeight: 700, fontSize: "16px",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        flexShrink: 0,
+    },
+    reviewName: { fontWeight: 700, fontSize: "14px", color: "#1B3A6B", marginBottom: "4px" },
+    reviewDate: { color: "#8A8A8A", fontSize: "12px" },
+    reviewComment: { color: "#2C2C2C", fontSize: "14px", lineHeight: 1.6 },
+    reviewDeleteBtn: {
+        background: "none", border: "none", color: "#8A8A8A",
+        cursor: "pointer", fontSize: "14px", padding: "4px",
+    },
 };
 
 export default PropertyDetailPage;
