@@ -1,4 +1,4 @@
-const Review = require("../schemas/Review");
+const Review = require("../schemas/Reviews");
 const Booking = require("../schemas/Booking");
 
 // @route GET /api/reviews/:propertyId
