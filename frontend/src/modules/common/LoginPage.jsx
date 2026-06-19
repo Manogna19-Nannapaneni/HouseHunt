@@ -37,7 +37,6 @@ const LoginPage = () => {
                         <span style={styles.logoIcon}>🏛️</span>
                         <div>
                             <div style={styles.logoText}>HouseHunt</div>
-                            <div style={styles.logoTagline}>PREMIUM PROPERTIES</div>
                         </div>
                     </Link>
                     <div style={styles.leftMain}>
