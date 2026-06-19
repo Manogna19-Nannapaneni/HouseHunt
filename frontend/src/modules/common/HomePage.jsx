@@ -65,14 +65,14 @@ const HomePage = () => {
                 <div style={styles.heroContent}>
                     <div style={styles.heroBadge}>
                         <span style={styles.heroBadgeDot} />
-                        Premium Real Estate Platform
+                        Real Estate Platform
                     </div>
                     <h1 style={styles.heroTitle}>
                         Find Your Perfect<br />
                         <span style={styles.heroTitleGold}>Dream Home</span>
                     </h1>
                     <p style={styles.heroSubtitle}>
-                        Discover thousands of premium properties for rent and sale.<br />
+                        Discover thousands of properties for rent and sale.<br />
                         Your journey to the perfect home starts here.
                     </p>
 
@@ -261,8 +261,7 @@ const HomePage = () => {
                         <div style={styles.logoText}>🏛️ HouseHunt</div>
                         <div style={styles.goldLine} />
                         <p style={styles.footerDesc}>
-                            Premium real estate platform connecting buyers, sellers and renters across India.
-                        </p>
+                            A trusted platform connecting buyers, sellers and renters across India.                        </p>
                     </div>
                     <div style={styles.footerLinks}>
                         <h4 style={styles.footerHeading}>Quick Links</h4>
@@ -280,7 +279,7 @@ const HomePage = () => {
                 </div>
                 <div style={styles.footerBottom}>
                     <p style={styles.footerCopy}>© 2025 HouseHunt. All rights reserved.</p>
-                    <p style={styles.footerCopy}>Premium Real Estate Platform</p>
+                    <p style={styles.footerCopy}> Real Estate Platform</p>
                 </div>
             </footer>
         </div>
