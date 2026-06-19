@@ -6,7 +6,7 @@ const getAllProperties = async (req, res) => {
   try {
     const {
       propertyType, propertyAdType, location,
-      minPrice, maxPrice, page = 1, limit = 9
+      minPrice, maxPrice, page = 1, limit = 9, sortBy = "newest"
     } = req.query;
 
     const filter = { isActive: true, status: "approved" };
@@ -20,25 +20,25 @@ const getAllProperties = async (req, res) => {
       if (maxPrice) filter.propertyAmt.$lte = Number(maxPrice);
     }
 
+    // Sort options
+    let sortOption = { createdAt: -1 };
+    if (sortBy === "oldest") sortOption = { createdAt: 1 };
+    if (sortBy === "price_low") sortOption = { propertyAmt: 1 };
+    if (sortBy === "price_high") sortOption = { propertyAmt: -1 };
+
     const total = await Property.countDocuments(filter);
     const totalPages = Math.ceil(total / limit);
     const properties = await Property.find(filter)
-      .sort({ createdAt: -1 })
+      .sort(sortOption)
       .skip((page - 1) * limit)
       .limit(Number(limit));
 
-    res.json({
-      properties,
-      currentPage: Number(page),
-      totalPages,
-      total,
-    });
+    res.json({ properties, currentPage: Number(page), totalPages, total });
   } catch (err) {
     console.error("getAllProperties error:", err);
     res.status(500).json({ message: err.message });
   }
 };
-
 // @route GET /api/properties/:id
 const getPropertyById = async (req, res) => {
   try {
