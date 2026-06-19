@@ -38,7 +38,7 @@ const Navbar = () => {
                     <div style={styles.logoIcon}>🏛️</div>
                     <div>
                         <div style={styles.logoText}>HouseHunt</div>
-                        <div style={styles.logoTagline}>Premium Properties</div>
+                        
                     </div>
                 </Link>
 
