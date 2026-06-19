@@ -32,7 +32,7 @@ const UserProfile = () => {
         { label: "Full Name", value: userInfo?.name, editable: true, field: "name", state: name, setState: setName },
         { label: "Email Address", value: userInfo?.email, editable: false },
         { label: "Phone Number", value: userInfo?.phone || "Not added yet", editable: true, field: "phone", state: phone, setState: setPhone, placeholder: "Enter phone number", type: "tel" },
-        { label: "Account Role", value: userInfo?.role === "admin" ? "Administrator" : "Premium Member", editable: false },
+        { label: "Account Role", value: userInfo?.role === "admin" ? "Administrator" : "Member", editable: false },
     ];
 
     return (

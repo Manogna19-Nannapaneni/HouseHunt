@@ -35,10 +35,7 @@ const UserDashboard = () => {
                         <div style={styles.avatarLarge}>
                             {userInfo?.name?.charAt(0).toUpperCase()}
                         </div>
-                        <div style={styles.userBadge}>
-                            <span style={styles.badgeDot} />
-                            Premium Member
-                        </div>
+
                     </div>
                 </div>
             </div>
@@ -49,7 +46,7 @@ const UserDashboard = () => {
                     {[
                         { label: "Account Status", value: "Active", color: "#2E7D32" },
                         { label: "Member Since", value: new Date(userInfo?.createdAt || Date.now()).getFullYear() },
-                        { label: "Role", value: "Premium User", color: "#C9A84C" },
+                        { label: "Role", value: "Member", color: "#C9A84C" },
                     ].map((stat) => (
                         <div key={stat.label} style={styles.statCard}>
                             <div style={{ ...styles.statValue, color: stat.color || "#1B3A6B" }}>{stat.value}</div>
