@@ -112,13 +112,11 @@ const EditProperty = () => {
                                     <option>Commercial</option>
                                 </select>
                             </div>
-                            <div style={styles.field}>
-                                <label style={styles.label}>LISTING TYPE</label>
-                                <select style={styles.input} name="propertyAdType" value={formData.propertyAdType} onChange={handleChange}>
-                                    <option>Rent</option>
-                                    <option>Sale</option>
-                                </select>
-                            </div>
+                            <select style={styles.input} name="propertyAdType" value={formData.propertyAdType} onChange={handleChange}>
+                                <option value="Rent">Rent</option>
+                                <option value="Sale">Sale</option>
+                                <option value="Lease">Lease</option>
+                            </select>
                         </div>
 
                         <div style={styles.field}>
