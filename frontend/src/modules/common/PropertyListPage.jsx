@@ -138,9 +138,11 @@ const PropertyListPage = () => {
                             <div style={styles.filterField}>
                                 <label style={styles.label}>📋 LISTING TYPE</label>
                                 <select style={styles.input} name="propertyAdType" value={filters.propertyAdType} onChange={handleFilterChange}>
-                                    <option value="">Buy & Rent</option>
-                                    <option value="Sale">Buy</option>
+                                    <option value="">All Listings</option>
+                                    <option value="Sale">Sale</option>
                                     <option value="Rent">Rent</option>
+                                    <option value="Lease">Lease</option>
+
                                 </select>
                             </div>
 
