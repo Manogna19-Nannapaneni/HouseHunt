@@ -201,6 +201,8 @@ const AddProperty = () => {
                             <button style={styles.btnSubmit} type="submit" disabled={loading}>
                                 {loading ? "Uploading & Submitting..." : "Submit for Approval →"}
                             </button>
+                            </div>
+                            
                     </form>
                 </div>
             </div>
