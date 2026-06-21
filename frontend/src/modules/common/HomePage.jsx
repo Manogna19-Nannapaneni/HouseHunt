@@ -113,10 +113,13 @@ const HomePage = () => {
                     {/* CTA Buttons */}
                     <div style={styles.heroBtns}>
                         <button style={styles.btnHeroGold} onClick={() => navigate("/properties?type=Sale")}>
-                            🏠 Buy Property
+                            🏠 Buy
                         </button>
                         <button style={styles.btnHeroOutline} onClick={() => navigate("/properties?type=Rent")}>
-                            🔑 Rent Property
+                            🔑 Rent
+                        </button>
+                        <button style={styles.btnHeroOutline} onClick={() => navigate("/properties?type=Lease")}>
+                            📝 Lease
                         </button>
                     </div>
                 </div>
