@@ -9,7 +9,7 @@ const propertySchema = new mongoose.Schema(
       enum: ["House", "Apartment", "Villa", "Commercial"],
       required: true,
     },
-    propertyAdType: { type: String, enum: ["Rent", "Sale"], required: true },
+    propertyAdType: { type: String, enum: ["Rent", "Sale", "Lease"], required: true },
     propertyAddress: { type: String, required: true },
     propertyAmt: { type: Number, required: true },
     images: [
