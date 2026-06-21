@@ -111,98 +111,96 @@ const AddProperty = () => {
                                     <option>Villa</option>
                                     <option>Commercial</option>
                                 </select>
-                            </div>
-                            <div style={styles.field}>
-                                <label style={styles.label}>LISTING TYPE</label>
                                 <select style={styles.input} name="propertyAdType" value={formData.propertyAdType} onChange={handleChange}>
-                                    <option>Rent</option>
-                                    <option>Sale</option>
+                                    <option value="Rent">Rent</option>
+                                    <option value="Sale">Sale</option>
+                                    <option value="Lease">Lease</option>
+                        
                                 </select>
                             </div>
-                        </div>
 
-                        <div style={styles.field}>
-                            <label style={styles.label}>PROPERTY ADDRESS</label>
-                            <input style={styles.input} name="propertyAddress" placeholder="Full address including city and state" value={formData.propertyAddress} onChange={handleChange} required />
-                        </div>
-
-                        <div style={styles.grid2}>
                             <div style={styles.field}>
-                                <label style={styles.label}>PRICE (₹)</label>
-                                <input style={styles.input} name="propertyAmt" type="number" placeholder="e.g. 15000" value={formData.propertyAmt} onChange={handleChange} required />
+                                <label style={styles.label}>PROPERTY ADDRESS</label>
+                                <input style={styles.input} name="propertyAddress" placeholder="Full address including city and state" value={formData.propertyAddress} onChange={handleChange} required />
                             </div>
-                            <div style={styles.field}>
-                                <label style={styles.label}>CONTACT NUMBER</label>
-                                <input style={styles.input} name="contactNumber" type="tel" placeholder="Your phone number" value={formData.contactNumber} onChange={handleChange} required />
-                            </div>
-                        </div>
 
-                        <div style={styles.field}>
-                            <label style={styles.label}>DESCRIPTION</label>
-                            <textarea style={{ ...styles.input, height: "120px", resize: "vertical" }} name="additionalInfo" placeholder="Describe the property — amenities, nearby locations, special features..." value={formData.additionalInfo} onChange={handleChange} />
-                        </div>
-
-                        <div style={styles.sectionLabel}>PROPERTY IMAGES</div>
-                        <div style={styles.divider} />
-
-                        <div style={styles.uploadArea}>
-                            <input type="file" multiple accept="image/*" onChange={handleImages} id="imgUpload" style={{ display: "none" }} />
-                            <label htmlFor="imgUpload" style={styles.uploadLabel}>
-                                <div style={styles.uploadIcon}>📸</div>
-                                <div style={styles.uploadText}>Click to upload images</div>
-                                <div style={styles.uploadSubtext}>JPG, PNG, WEBP — Max 10 images, 10MB each</div>
-                            </label>
-                        </div>
-                        {/* Document Upload */}
-                        <div style={styles.sectionLabel}>OWNERSHIP DOCUMENTS (OPTIONAL)</div>
-                        <div style={styles.divider} />
-
-                        <div style={{ ...styles.uploadArea, borderColor: "#1B3A6B" }}>
-                            <input
-                                type="file"
-                                multiple
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                onChange={handleDocuments}
-                                id="docUpload"
-                                style={{ display: "none" }}
-                            />
-                            <label htmlFor="docUpload" style={styles.uploadLabel}>
-                                <div style={styles.uploadIcon}>📄</div>
-                                <div style={styles.uploadText}>Upload Ownership Proof</div>
-                                <div style={styles.uploadSubtext}>
-                                    Property deed, rent agreement, or government ID — PDF or image, max 5 files
+                            <div style={styles.grid2}>
+                                <div style={styles.field}>
+                                    <label style={styles.label}>PRICE (₹)</label>
+                                    <input style={styles.input} name="propertyAmt" type="number" placeholder="e.g. 15000" value={formData.propertyAmt} onChange={handleChange} required />
                                 </div>
-                            </label>
-                        </div>
-
-                        {docNames.length > 0 && (
-                            <div style={{ marginTop: "12px" }}>
-                                {docNames.map((name, i) => (
-                                    <div key={i} style={styles.docItem}>
-                                        <span>📄 {name}</span>
-                                        <span style={{ color: "#2E7D32", fontWeight: 600 }}>✓ Ready</span>
-                                    </div>
-                                ))}
+                                <div style={styles.field}>
+                                    <label style={styles.label}>CONTACT NUMBER</label>
+                                    <input style={styles.input} name="contactNumber" type="tel" placeholder="Your phone number" value={formData.contactNumber} onChange={handleChange} required />
+                                </div>
                             </div>
-                        )}
-                        {previews.length > 0 && (
-                            <div style={styles.previewGrid}>
-                                {previews.map((src, i) => (
-                                    <div key={i} style={styles.previewWrap}>
-                                        <img src={src} alt={`preview-${i}`} style={styles.previewImg} />
-                                        <button type="button" style={styles.removeBtn} onClick={() => removeImage(i)}>✕</button>
-                                    </div>
-                                ))}
+
+                            <div style={styles.field}>
+                                <label style={styles.label}>DESCRIPTION</label>
+                                <textarea style={{ ...styles.input, height: "120px", resize: "vertical" }} name="additionalInfo" placeholder="Describe the property — amenities, nearby locations, special features..." value={formData.additionalInfo} onChange={handleChange} />
                             </div>
-                        )}
 
-                        {images.length > 0 && (
-                            <p style={styles.imgCount}>✅ {images.length} image(s) selected</p>
-                        )}
+                            <div style={styles.sectionLabel}>PROPERTY IMAGES</div>
+                            <div style={styles.divider} />
 
-                        <button style={styles.btnSubmit} type="submit" disabled={loading}>
-                            {loading ? "Uploading & Submitting..." : "Submit for Approval →"}
-                        </button>
+                            <div style={styles.uploadArea}>
+                                <input type="file" multiple accept="image/*" onChange={handleImages} id="imgUpload" style={{ display: "none" }} />
+                                <label htmlFor="imgUpload" style={styles.uploadLabel}>
+                                    <div style={styles.uploadIcon}>📸</div>
+                                    <div style={styles.uploadText}>Click to upload images</div>
+                                    <div style={styles.uploadSubtext}>JPG, PNG, WEBP — Max 10 images, 10MB each</div>
+                                </label>
+                            </div>
+                            {/* Document Upload */}
+                            <div style={styles.sectionLabel}>OWNERSHIP DOCUMENTS (OPTIONAL)</div>
+                            <div style={styles.divider} />
+
+                            <div style={{ ...styles.uploadArea, borderColor: "#1B3A6B" }}>
+                                <input
+                                    type="file"
+                                    multiple
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    onChange={handleDocuments}
+                                    id="docUpload"
+                                    style={{ display: "none" }}
+                                />
+                                <label htmlFor="docUpload" style={styles.uploadLabel}>
+                                    <div style={styles.uploadIcon}>📄</div>
+                                    <div style={styles.uploadText}>Upload Ownership Proof</div>
+                                    <div style={styles.uploadSubtext}>
+                                        Property deed, rent agreement, or government ID — PDF or image, max 5 files
+                                    </div>
+                                </label>
+                            </div>
+
+                            {docNames.length > 0 && (
+                                <div style={{ marginTop: "12px" }}>
+                                    {docNames.map((name, i) => (
+                                        <div key={i} style={styles.docItem}>
+                                            <span>📄 {name}</span>
+                                            <span style={{ color: "#2E7D32", fontWeight: 600 }}>✓ Ready</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            {previews.length > 0 && (
+                                <div style={styles.previewGrid}>
+                                    {previews.map((src, i) => (
+                                        <div key={i} style={styles.previewWrap}>
+                                            <img src={src} alt={`preview-${i}`} style={styles.previewImg} />
+                                            <button type="button" style={styles.removeBtn} onClick={() => removeImage(i)}>✕</button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {images.length > 0 && (
+                                <p style={styles.imgCount}>✅ {images.length} image(s) selected</p>
+                            )}
+
+                            <button style={styles.btnSubmit} type="submit" disabled={loading}>
+                                {loading ? "Uploading & Submitting..." : "Submit for Approval →"}
+                            </button>
                     </form>
                 </div>
             </div>
