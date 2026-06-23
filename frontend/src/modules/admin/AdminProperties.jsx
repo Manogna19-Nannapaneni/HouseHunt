@@ -158,8 +158,10 @@ const AdminProperties = () => {
                                                 <span style={styles.typeBadge}>{property.propertyType}</span>
                                                 <span style={{
                                                     ...styles.typeBadge,
-                                                    background: property.propertyAdType === "Rent" ? "#e3f2fd" : "#e8f5e9",
-                                                    color: property.propertyAdType === "Rent" ? "#1565c0" : "#2e7d32",
+                                                    background: property.propertyAdType === "Rent" ? "#e3f2fd" :
+                                                        property.propertyAdType === "Lease" ? "#f3e5f5" : "#e8f5e9",
+                                                    color: property.propertyAdType === "Rent" ? "#1565c0" :
+                                                        property.propertyAdType === "Lease" ? "#6A1B9A" : "#2e7d32",
                                                 }}>
                                                     {property.propertyAdType}
                                                 </span>

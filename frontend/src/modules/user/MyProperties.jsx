@@ -83,7 +83,8 @@ const MyProperties = () => {
                                         )}
                                         <span style={{
                                             ...styles.adBadge,
-                                            background: p.propertyAdType === "Rent" ? "#1B3A6B" : "#2E7D32",
+                                            background: p.propertyAdType === "Rent" ? "#1B3A6B" :
+                                                p.propertyAdType === "Lease" ? "#6A1B9A" : "#2E7D32",
                                         }}>
                                             {p.propertyAdType}
                                         </span>
