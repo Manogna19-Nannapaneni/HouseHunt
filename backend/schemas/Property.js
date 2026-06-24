@@ -9,9 +9,25 @@ const propertySchema = new mongoose.Schema(
       enum: ["House", "Apartment", "Villa", "Commercial"],
       required: true,
     },
-    propertyAdType: { type: String, enum: ["Rent", "Sale", "Lease"], required: true },
+    propertyAdType: {
+      type: String,
+      enum: ["Rent", "Sale", "Lease"],
+      required: true,
+    },
     propertyAddress: { type: String, required: true },
     propertyAmt: { type: Number, required: true },
+    area: { type: Number },
+    furnishing: {
+      type: String,
+      enum: ["Unfurnished", "Semi Furnished", "Fully Furnished"],
+      default: "Unfurnished",
+    },
+    facing: { type: String, default: "" },
+    floorNumber: { type: Number },
+    totalFloors: { type: Number },
+    parking: { type: String, default: "No" },
+    availableFrom: { type: String, default: "" },
+    amenities: [{ type: String }],
     images: [
       {
         imageUrl: { type: String, required: true },

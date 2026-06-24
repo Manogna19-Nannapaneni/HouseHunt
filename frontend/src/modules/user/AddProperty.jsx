@@ -19,11 +19,35 @@ const AddProperty = () => {
         propertyAmt: "",
         contactNumber: "",
         additionalInfo: "",
+        area: "",
+        furnishing: "Unfurnished",
+        facing: "",
+        floorNumber: "",
+        totalFloors: "",
+        parking: "No",
+        availableFrom: "",
+        amenities: [],
     });
+
+    const amenitiesList = [
+        "Lift", "Security", "Power Backup", "Swimming Pool",
+        "Gym", "Club House", "Park", "CCTV", "Internet",
+        "Gas Pipeline", "Water Supply 24/7", "Covered Parking",
+        "Visitor Parking", "Rainwater Harvesting", "Maintenance Staff",
+    ];
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
         setErrors({ ...errors, [e.target.name]: "" });
+    };
+
+    const handleAmenityToggle = (amenity) => {
+        const current = formData.amenities;
+        if (current.includes(amenity)) {
+            setFormData({ ...formData, amenities: current.filter((a) => a !== amenity) });
+        } else {
+            setFormData({ ...formData, amenities: [...current, amenity] });
+        }
     };
 
     const handleImages = (e) => {
@@ -56,6 +80,8 @@ const AddProperty = () => {
         if (!formData.propertyAddress.trim()) newErrors.propertyAddress = "Property address is required";
         if (!formData.propertyAmt) newErrors.propertyAmt = "Price is required";
         if (!formData.contactNumber.trim()) newErrors.contactNumber = "Contact number is required";
+        if (!formData.area) newErrors.area = "Area is required";
+        if (!formData.availableFrom) newErrors.availableFrom = "Available from date is required";
         if (images.length === 0) newErrors.images = "At least one image is required";
         if (documents.length === 0) newErrors.documents = "Ownership document is required for verification";
         setErrors(newErrors);
@@ -66,12 +92,19 @@ const AddProperty = () => {
         e.preventDefault();
         if (!validate()) {
             toast.error("Please fill all required fields");
+            window.scrollTo({ top: 0, behavior: "smooth" });
             return;
         }
         setLoading(true);
         try {
             const form = new FormData();
-            Object.keys(formData).forEach((key) => form.append(key, formData[key]));
+            Object.keys(formData).forEach((key) => {
+                if (key === "amenities") {
+                    form.append(key, JSON.stringify(formData[key]));
+                } else {
+                    form.append(key, formData[key]);
+                }
+            });
             images.forEach((img) => form.append("images", img));
             const { data: newProperty } = await API.post("/properties", form, {
                 headers: { "Content-Type": "multipart/form-data" },
@@ -109,15 +142,15 @@ const AddProperty = () => {
                 <div style={styles.notice}>
                     <span style={styles.noticeIcon}>ℹ️</span>
                     <span style={styles.noticeText}>
-                        Your property will be reviewed by our admin team. Fields marked with <span style={{ color: "#C62828", fontWeight: 700 }}>*</span> are mandatory.
+                        Fields marked with <span style={{ color: "#C62828", fontWeight: 700 }}>*</span> are mandatory. Your property will be reviewed before going live.
                     </span>
                 </div>
 
                 <div style={styles.formCard}>
                     <form onSubmit={handleSubmit}>
 
-                        {/* Property Details */}
-                        <div style={styles.sectionLabel}>PROPERTY DETAILS</div>
+                        {/* Section 1 - Basic Info */}
+                        <div style={styles.sectionLabel}>BASIC INFORMATION</div>
                         <div style={styles.divider} />
 
                         <div style={styles.grid2}>
@@ -147,7 +180,7 @@ const AddProperty = () => {
                             <input
                                 style={{ ...styles.input, borderColor: errors.propertyAddress ? "#C62828" : "#E8E4DD" }}
                                 name="propertyAddress"
-                                placeholder="Full address including city and state"
+                                placeholder="Full address including city, area and state"
                                 value={formData.propertyAddress}
                                 onChange={handleChange}
                             />
@@ -185,18 +218,140 @@ const AddProperty = () => {
                             </div>
                         </div>
 
+                        {/* Section 2 - Property Details */}
+                        <div style={styles.sectionLabel}>PROPERTY DETAILS</div>
+                        <div style={styles.divider} />
+
+                        <div style={styles.grid3}>
+                            <div style={styles.field}>
+                                <label style={styles.label}>
+                                    AREA (SQ FT) <span style={styles.required}>*</span>
+                                </label>
+                                <input
+                                    style={{ ...styles.input, borderColor: errors.area ? "#C62828" : "#E8E4DD" }}
+                                    name="area"
+                                    type="number"
+                                    placeholder="e.g. 1200"
+                                    value={formData.area}
+                                    onChange={handleChange}
+                                />
+                                {errors.area && <p style={styles.errorMsg}>⚠ {errors.area}</p>}
+                            </div>
+                            <div style={styles.field}>
+                                <label style={styles.label}>FURNISHING STATUS</label>
+                                <select style={styles.input} name="furnishing" value={formData.furnishing} onChange={handleChange}>
+                                    <option value="Unfurnished">Unfurnished</option>
+                                    <option value="Semi Furnished">Semi Furnished</option>
+                                    <option value="Fully Furnished">Fully Furnished</option>
+                                </select>
+                            </div>
+                            <div style={styles.field}>
+                                <label style={styles.label}>FACING</label>
+                                <select style={styles.input} name="facing" value={formData.facing} onChange={handleChange}>
+                                    <option value="">Select Facing</option>
+                                    <option value="North">North</option>
+                                    <option value="South">South</option>
+                                    <option value="East">East</option>
+                                    <option value="West">West</option>
+                                    <option value="North-East">North-East</option>
+                                    <option value="North-West">North-West</option>
+                                    <option value="South-East">South-East</option>
+                                    <option value="South-West">South-West</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style={styles.grid3}>
+                            <div style={styles.field}>
+                                <label style={styles.label}>FLOOR NUMBER</label>
+                                <input
+                                    style={styles.input}
+                                    name="floorNumber"
+                                    type="number"
+                                    placeholder="e.g. 3"
+                                    value={formData.floorNumber}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                            <div style={styles.field}>
+                                <label style={styles.label}>TOTAL FLOORS</label>
+                                <input
+                                    style={styles.input}
+                                    name="totalFloors"
+                                    type="number"
+                                    placeholder="e.g. 10"
+                                    value={formData.totalFloors}
+                                    onChange={handleChange}
+                                />
+                            </div>
+                            <div style={styles.field}>
+                                <label style={styles.label}>PARKING</label>
+                                <select style={styles.input} name="parking" value={formData.parking} onChange={handleChange}>
+                                    <option value="No">No Parking</option>
+                                    <option value="Two Wheeler">Two Wheeler</option>
+                                    <option value="Four Wheeler">Four Wheeler</option>
+                                    <option value="Both">Both</option>
+                                </select>
+                            </div>
+                        </div>
+
                         <div style={styles.field}>
-                            <label style={styles.label}>DESCRIPTION</label>
+                            <label style={styles.label}>
+                                AVAILABLE FROM <span style={styles.required}>*</span>
+                            </label>
+                            <input
+                                style={{ ...styles.input, borderColor: errors.availableFrom ? "#C62828" : "#E8E4DD" }}
+                                name="availableFrom"
+                                type="date"
+                                min={new Date().toISOString().split("T")[0]}
+                                value={formData.availableFrom}
+                                onChange={handleChange}
+                            />
+                            {errors.availableFrom && <p style={styles.errorMsg}>⚠ {errors.availableFrom}</p>}
+                        </div>
+
+                        {/* Section 3 - Amenities */}
+                        <div style={styles.sectionLabel}>AMENITIES</div>
+                        <div style={styles.divider} />
+
+                        <div style={styles.amenitiesGrid}>
+                            {amenitiesList.map((amenity) => (
+                                <div
+                                    key={amenity}
+                                    style={{
+                                        ...styles.amenityItem,
+                                        background: formData.amenities.includes(amenity) ? "#1B3A6B" : "#fff",
+                                        color: formData.amenities.includes(amenity) ? "#fff" : "#2C2C2C",
+                                        border: formData.amenities.includes(amenity) ? "2px solid #1B3A6B" : "2px solid #E8E4DD",
+                                    }}
+                                    onClick={() => handleAmenityToggle(amenity)}
+                                >
+                                    {formData.amenities.includes(amenity) ? "✓ " : "+ "}
+                                    {amenity}
+                                </div>
+                            ))}
+                        </div>
+                        {formData.amenities.length > 0 && (
+                            <p style={styles.amenityCount}>
+                                ✅ {formData.amenities.length} amenit{formData.amenities.length > 1 ? "ies" : "y"} selected
+                            </p>
+                        )}
+
+                        {/* Section 4 - Description */}
+                        <div style={styles.sectionLabel}>DESCRIPTION</div>
+                        <div style={styles.divider} />
+
+                        <div style={styles.field}>
                             <textarea
                                 style={{ ...styles.input, height: "120px", resize: "vertical" }}
                                 name="additionalInfo"
-                                placeholder="Describe the property — amenities, nearby locations, special features..."
+                                placeholder="Describe the property — nearby landmarks, special features, any additional details..."
                                 value={formData.additionalInfo}
                                 onChange={handleChange}
                             />
                         </div>
 
-                        {/* Property Images */}
+                        {/* Section 5 - Images */}
                         <div style={styles.sectionLabel}>
                             PROPERTY IMAGES <span style={styles.required}>*</span>
                         </div>
@@ -206,11 +361,7 @@ const AddProperty = () => {
                             ...styles.uploadArea,
                             borderColor: errors.images ? "#C62828" : images.length > 0 ? "#2E7D32" : "#C9A84C",
                         }}>
-                            <input
-                                type="file" multiple accept="image/*"
-                                onChange={handleImages} id="imgUpload"
-                                style={{ display: "none" }}
-                            />
+                            <input type="file" multiple accept="image/*" onChange={handleImages} id="imgUpload" style={{ display: "none" }} />
                             <label htmlFor="imgUpload" style={styles.uploadLabel}>
                                 <div style={styles.uploadIcon}>📸</div>
                                 <div style={styles.uploadText}>Click to upload images</div>
@@ -218,7 +369,6 @@ const AddProperty = () => {
                             </label>
                         </div>
                         {errors.images && <p style={styles.errorMsg}>⚠ {errors.images}</p>}
-
                         {previews.length > 0 && (
                             <div style={styles.previewGrid}>
                                 {previews.map((src, i) => (
@@ -229,36 +379,46 @@ const AddProperty = () => {
                                 ))}
                             </div>
                         )}
-                        {images.length > 0 && (
-                            <p style={styles.imgCount}>✅ {images.length} image(s) selected</p>
-                        )}
+                        {images.length > 0 && <p style={styles.imgCount}>✅ {images.length} image(s) selected</p>}
 
-                        {/* Ownership Documents */}
+                        {/* Section 6 - Documents */}
                         <div style={styles.sectionLabel}>
                             OWNERSHIP DOCUMENTS <span style={styles.required}>*</span>
                         </div>
                         <div style={styles.divider} />
 
+                        <div style={styles.docTypeInfo}>
+                            <p style={styles.docTypeTitle}>Please upload any 2 of the following:</p>
+                            <div style={styles.docTypeGrid}>
+                                {[
+                                    { icon: "📜", label: "Sale Deed / Title Deed", desc: "Ownership proof" },
+                                    { icon: "🧾", label: "Property Tax Receipt", desc: "Latest receipt" },
+                                    { icon: "🪪", label: "Aadhaar Card", desc: "Identity proof" },
+                                    { icon: "🏢", label: "NOC from Society", desc: "For apartments" },
+                                ].map((doc) => (
+                                    <div key={doc.label} style={styles.docTypeCard}>
+                                        <span style={styles.docTypeIcon}>{doc.icon}</span>
+                                        <div>
+                                            <div style={styles.docTypeLabel}>{doc.label}</div>
+                                            <div style={styles.docTypeDesc}>{doc.desc}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
                         <div style={{
                             ...styles.uploadArea,
                             borderColor: errors.documents ? "#C62828" : documents.length > 0 ? "#2E7D32" : "#C62828",
                         }}>
-                            <input
-                                type="file" multiple
-                                accept=".pdf,.jpg,.jpeg,.png"
-                                onChange={handleDocuments} id="docUpload"
-                                style={{ display: "none" }}
-                            />
+                            <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={handleDocuments} id="docUpload" style={{ display: "none" }} />
                             <label htmlFor="docUpload" style={styles.uploadLabel}>
                                 <div style={styles.uploadIcon}>📄</div>
-                                <div style={styles.uploadText}>Upload Ownership Proof</div>
-                                <div style={styles.uploadSubtext}>
-                                    Property deed, rent agreement, or government ID — PDF or image, max 5 files
-                                </div>
+                                <div style={styles.uploadText}>Upload Ownership Documents</div>
+                                <div style={styles.uploadSubtext}>PDF or image — max 5 files, 10MB each</div>
                             </label>
                         </div>
                         {errors.documents && <p style={styles.errorMsg}>⚠ {errors.documents}</p>}
-
                         {docNames.length > 0 && (
                             <div style={{ marginTop: "12px" }}>
                                 {docNames.map((name, i) => (
@@ -282,12 +442,12 @@ const AddProperty = () => {
 
 const styles = {
     banner: { background: "linear-gradient(135deg, #0F2240 0%, #1B3A6B 100%)", padding: "40px 60px" },
-    bannerInner: { maxWidth: "860px", margin: "0 auto" },
+    bannerInner: { maxWidth: "900px", margin: "0 auto" },
     backBtn: { background: "none", border: "none", color: "rgba(255,255,255,0.6)", fontSize: "14px", cursor: "pointer", padding: 0, marginBottom: "12px", display: "block" },
     bannerTag: { fontSize: "11px", color: "#C9A84C", fontWeight: 700, letterSpacing: "3px", marginBottom: "8px" },
     bannerTitle: { fontSize: "28px", fontWeight: 700, color: "#fff", fontFamily: "'Playfair Display', serif", marginBottom: "12px" },
     goldBar: { width: "40px", height: "2px", background: "linear-gradient(90deg, #C9A84C, #E8C96A)" },
-    container: { maxWidth: "860px", margin: "0 auto", padding: "40px 20px" },
+    container: { maxWidth: "900px", margin: "0 auto", padding: "40px 20px" },
     notice: {
         display: "flex", alignItems: "center", gap: "12px",
         background: "rgba(201,168,76,0.08)", border: "1px solid rgba(201,168,76,0.3)",
@@ -301,11 +461,19 @@ const styles = {
     required: { color: "#C62828", fontSize: "14px" },
     divider: { height: "2px", background: "linear-gradient(90deg, #C9A84C, transparent)", marginBottom: "24px" },
     grid2: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" },
+    grid3: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "20px" },
     field: { marginBottom: "20px" },
     label: { display: "block", fontSize: "11px", fontWeight: 700, color: "#1B3A6B", marginBottom: "8px", letterSpacing: "1px" },
     input: { width: "100%", padding: "13px 16px", border: "2px solid #E8E4DD", borderRadius: "10px", fontSize: "14px", outline: "none", color: "#2C2C2C", background: "#FAFAF8", boxSizing: "border-box" },
     errorMsg: { color: "#C62828", fontSize: "12px", fontWeight: 600, marginTop: "6px" },
-    uploadArea: { border: "2px dashed", borderRadius: "12px", padding: "40px", textAlign: "center", background: "rgba(201,168,76,0.04)", marginBottom: "8px" },
+    amenitiesGrid: { display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "12px" },
+    amenityItem: {
+        padding: "8px 16px", borderRadius: "100px", cursor: "pointer",
+        fontSize: "13px", fontWeight: 600, transition: "all 0.2s",
+        userSelect: "none",
+    },
+    amenityCount: { color: "#2E7D32", fontSize: "13px", fontWeight: 600, marginBottom: "24px" },
+    uploadArea: { border: "2px dashed", borderRadius: "12px", padding: "36px", textAlign: "center", background: "rgba(201,168,76,0.04)", marginBottom: "8px" },
     uploadLabel: { cursor: "pointer", display: "block" },
     uploadIcon: { fontSize: "40px", marginBottom: "12px" },
     uploadText: { color: "#1B3A6B", fontWeight: 700, fontSize: "16px", marginBottom: "6px" },
@@ -315,6 +483,13 @@ const styles = {
     previewImg: { width: "96px", height: "96px", objectFit: "cover", borderRadius: "10px", border: "2px solid #E8E4DD" },
     removeBtn: { position: "absolute", top: "-8px", right: "-8px", background: "#C62828", color: "#fff", border: "none", borderRadius: "50%", width: "22px", height: "22px", fontSize: "12px", cursor: "pointer", fontWeight: 700 },
     imgCount: { color: "#2E7D32", fontSize: "14px", fontWeight: 600, marginBottom: "24px" },
+    docTypeInfo: { background: "#F8F6F2", borderRadius: "12px", padding: "20px", marginBottom: "16px", border: "1px solid #F0EDE8" },
+    docTypeTitle: { fontSize: "13px", fontWeight: 700, color: "#1B3A6B", marginBottom: "14px" },
+    docTypeGrid: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" },
+    docTypeCard: { display: "flex", alignItems: "center", gap: "10px", background: "#fff", borderRadius: "8px", padding: "10px 14px", border: "1px solid #E8E4DD" },
+    docTypeIcon: { fontSize: "22px" },
+    docTypeLabel: { fontSize: "13px", fontWeight: 600, color: "#1B3A6B" },
+    docTypeDesc: { fontSize: "11px", color: "#8A8A8A", marginTop: "2px" },
     docItem: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", background: "#F8F6F2", borderRadius: "8px", marginBottom: "8px", fontSize: "13px", color: "#1B3A6B", border: "1px solid #E8E4DD" },
     btnSubmit: { width: "100%", padding: "15px", background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)", color: "#fff", border: "none", borderRadius: "10px", fontSize: "16px", fontWeight: 700, cursor: "pointer", marginTop: "24px", boxShadow: "0 4px 16px rgba(27,58,107,0.3)" },
 };
