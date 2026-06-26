@@ -7,6 +7,9 @@ import API from "../../utils/api";
 const RegisterPage = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
+    const [passwordStrength, setPasswordStrength] = useState({
+        length: false, upper: false, lower: false, number: false, special: false,
+    });
     const [loading, setLoading] = useState(false);
     const [step, setStep] = useState(1);
     const [errors, setErrors] = useState({});
