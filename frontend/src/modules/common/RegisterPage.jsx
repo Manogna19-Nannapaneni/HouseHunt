@@ -28,6 +28,16 @@ const RegisterPage = () => {
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
         setErrors({ ...errors, [e.target.name]: "" });
+        if (e.target.name === "password") {
+            const val = e.target.value;
+            setPasswordStrength({
+                length: val.length >= 8,
+                upper: /[A-Z]/.test(val),
+                lower: /[a-z]/.test(val),
+                number: /[0-9]/.test(val),
+                special: /[!@#$%^&*(),.?":{}|<>]/.test(val),
+            });
+        }
     };
 
     const validateStep1 = () => {
