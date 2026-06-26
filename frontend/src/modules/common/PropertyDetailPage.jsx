@@ -168,11 +168,12 @@ const PropertyDetailPage = () => {
     if (!property) return null;
 
     const timeSlots = [
-        { label: "🌅 Morning", value: "Morning (9AM - 12PM)" },
-        { label: "☀️ Afternoon", value: "Afternoon (12PM - 4PM)" },
-        { label: "🌆 Evening", value: "Evening (4PM - 7PM)" },
+        { label: "9:00 AM - 11:00 AM", value: "9:00 AM - 11:00 AM" },
+        { label: "11:00 AM - 1:00 PM", value: "11:00 AM - 1:00 PM" },
+        { label: "1:00 PM - 3:00 PM", value: "1:00 PM - 3:00 PM" },
+        { label: "3:00 PM - 5:00 PM", value: "3:00 PM - 5:00 PM" },
+        { label: "5:00 PM - 6:00 PM", value: "5:00 PM - 6:00 PM" },
     ];
-
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2", minHeight: "100vh" }}>
             <Navbar />
@@ -711,8 +712,9 @@ const styles = {
     },
     timeSlots: { display: "flex", gap: "10px", flexWrap: "wrap" },
     timeSlot: {
-        padding: "10px 16px", borderRadius: "8px", cursor: "pointer",
+        padding: "10px 18px", borderRadius: "8px", cursor: "pointer",
         fontSize: "13px", fontWeight: 600, transition: "all 0.2s",
+        whiteSpace: "nowrap",
     },
     btnConfirm: {
         flex: 1, padding: "13px",

@@ -142,10 +142,11 @@ const MyBookings = () => {
                                                     <input type="date" style={styles.rescheduleInput} value={newDate} min={new Date().toISOString().split("T")[0]} onChange={(e) => setNewDate(e.target.value)} />
                                                     <select style={styles.rescheduleInput} value={newTime} onChange={(e) => setNewTime(e.target.value)}>
                                                         <option value="">Select time slot</option>
-                                                        <option value="Morning (9AM - 12PM)">🌅 Morning (9AM - 12PM)</option>
-                                                        <option value="Afternoon (12PM - 4PM)">☀️ Afternoon (12PM - 4PM)</option>
-                                                        <option value="Evening (4PM - 7PM)">🌆 Evening (4PM - 7PM)</option>
-                                                    </select>
+                                                        <option value="9:00 AM - 11:00 AM">9:00 AM - 11:00 AM</option>
+                                                        <option value="11:00 AM - 1:00 PM">11:00 AM - 1:00 PM</option>
+                                                        <option value="1:00 PM - 3:00 PM">1:00 PM - 3:00 PM</option>
+                                                        <option value="3:00 PM - 5:00 PM">3:00 PM - 5:00 PM</option>
+                                                        <option value="5:00 PM - 6:00 PM">5:00 PM - 6:00 PM</option>
                                                 </div>
                                                 <div style={{ display: "flex", gap: "8px" }}>
                                                     <button style={styles.btnConfirm} onClick={() => handleReschedule(b._id)}>Confirm</button>
