@@ -32,8 +32,20 @@ const RegisterPage = () => {
         if (!formData.name.trim()) newErrors.name = "Full name is required";
         if (!formData.email.trim()) newErrors.email = "Email is required";
         else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = "Enter a valid email";
-        if (!formData.password) newErrors.password = "Password is required";
-        else if (formData.password.length < 6) newErrors.password = "Password must be at least 6 characters";
+        if (!formData.password) {
+            newErrors.password = "Password is required";
+        } else {
+            const hasMinLength = formData.password.length >= 8;
+            const hasUpper = /[A-Z]/.test(formData.password);
+            const hasLower = /[a-z]/.test(formData.password);
+            const hasNumber = /[0-9]/.test(formData.password);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(formData.password);
+            if (!hasMinLength) newErrors.password = "Password must be at least 8 characters";
+            else if (!hasUpper) newErrors.password = "Password must contain at least 1 uppercase letter";
+            else if (!hasLower) newErrors.password = "Password must contain at least 1 lowercase letter";
+            else if (!hasNumber) newErrors.password = "Password must contain at least 1 number";
+            else if (!hasSpecial) newErrors.password = "Password must contain at least 1 special character (!@#$%^&*)";
+        }
         if (!formData.confirmPassword) newErrors.confirmPassword = "Please confirm your password";
         else if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = "Passwords do not match";
         setErrors(newErrors);
