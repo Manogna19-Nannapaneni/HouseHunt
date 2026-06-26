@@ -220,6 +220,42 @@ const RegisterPage = () => {
                                     />
                                     {errors.confirmPassword && <p style={styles.errorMsg}>⚠ {errors.confirmPassword}</p>}
                                 </div>
+                                <div style={styles.field}>
+                                    <label style={styles.label}>PASSWORD <span style={styles.req}>*</span></label>
+                                    <input
+                                        style={{ ...styles.input, borderColor: errors.password ? "#C62828" : "#E8E4DD" }}
+                                        type="password" name="password" placeholder="Min 8 chars with uppercase, number, special"
+                                        value={formData.password} onChange={handleChange}
+                                    />
+                                    {/* Password Strength Indicator */}
+                                    {formData.password && (
+                                        <div style={styles.strengthBox}>
+                                            {[
+                                                { key: "length", label: "8+ characters" },
+                                                { key: "upper", label: "Uppercase letter" },
+                                                { key: "lower", label: "Lowercase letter" },
+                                                { key: "number", label: "Number" },
+                                                { key: "special", label: "Special character" },
+                                            ].map((item) => (
+                                                <div key={item.key} style={styles.strengthItem}>
+                                                    <span style={{
+                                                        ...styles.strengthDot,
+                                                        background: passwordStrength[item.key] ? "#2E7D32" : "#C62828",
+                                                    }}>
+                                                        {passwordStrength[item.key] ? "✓" : "✕"}
+                                                    </span>
+                                                    <span style={{
+                                                        ...styles.strengthLabel,
+                                                        color: passwordStrength[item.key] ? "#2E7D32" : "#C62828",
+                                                    }}>
+                                                        {item.label}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {errors.password && <p style={styles.errorMsg}>⚠ {errors.password}</p>}
+                                </div>
                                 <button style={styles.btnSubmit} type="submit">
                                     Continue →
                                 </button>
@@ -383,6 +419,20 @@ const styles = {
     footer: { textAlign: "center", marginTop: "20px", color: "#6B6B6B", fontSize: "14px" },
     link: { color: "#C9A84C", textDecoration: "none", fontWeight: 600 },
     backLink: { display: "block", textAlign: "center", marginTop: "12px", color: "#8A8A8A", fontSize: "13px", textDecoration: "none" },
+    strengthBox: {
+        display: "flex", flexWrap: "wrap", gap: "8px",
+        marginTop: "10px", padding: "12px 14px",
+        background: "#F8F6F2", borderRadius: "8px",
+        border: "1px solid #F0EDE8",
+    },
+    strengthItem: { display: "flex", alignItems: "center", gap: "6px", width: "45%" },
+    strengthDot: {
+        width: "18px", height: "18px", borderRadius: "50%",
+        color: "#fff", fontSize: "10px", fontWeight: 700,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        flexShrink: 0,
+    },
+    strengthLabel: { fontSize: "11px", fontWeight: 600 },
 };
 
 export default RegisterPage;
