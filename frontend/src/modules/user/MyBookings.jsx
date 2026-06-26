@@ -147,6 +147,7 @@ const MyBookings = () => {
                                                         <option value="1:00 PM - 3:00 PM">1:00 PM - 3:00 PM</option>
                                                         <option value="3:00 PM - 5:00 PM">3:00 PM - 5:00 PM</option>
                                                         <option value="5:00 PM - 6:00 PM">5:00 PM - 6:00 PM</option>
+                                                    </select>
                                                 </div>
                                                 <div style={{ display: "flex", gap: "8px" }}>
                                                     <button style={styles.btnConfirm} onClick={() => handleReschedule(b._id)}>Confirm</button>
