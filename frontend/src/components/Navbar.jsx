@@ -38,7 +38,7 @@ const Navbar = () => {
                     <div style={styles.logoIcon}>🏛️</div>
                     <div>
                         <div style={styles.logoText}>HouseHunt</div>
-                        
+
                     </div>
                 </Link>
 
@@ -48,7 +48,12 @@ const Navbar = () => {
                         <Link to="/" style={styles.navLink}>Home</Link>
                         <Link to="/properties" style={styles.navLink}>Properties</Link>
                         {userInfo && (
-                            <Link to="/dashboard" style={styles.navLink}>Dashboard</Link>
+                            <Link
+                                to={userInfo.role === "admin" ? "/admin" : "/dashboard"}
+                                style={styles.navLink}
+                            >
+                                Dashboard
+                            </Link>
                         )}
                     </div>
                 )}
@@ -76,9 +81,6 @@ const Navbar = () => {
                                         {userInfo.name}
                                     </Link>
                                 </div>
-                                {userInfo.role === "admin" && (
-                                    <Link to="/admin" style={styles.navLink}>Admin</Link>
-                                )}
                                 <button onClick={handleLogout} style={styles.btnOutline}>
                                     Sign Out
                                 </button>
