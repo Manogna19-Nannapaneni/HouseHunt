@@ -7,8 +7,12 @@ const HomePage = () => {
     const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState("");
     const [featuredProperties, setFeaturedProperties] = useState([]);
-    const [stats, setStats] = useState({ properties: 0, cities: 0 });
-
+    const [stats, setStats] = useState({
+        properties: 0,
+        cities: 0,
+        satisfactionRate: 0,
+        totalReviews: 0,
+    });
     useEffect(() => {
         const fetchFeatured = async () => {
             try {
@@ -22,17 +26,24 @@ const HomePage = () => {
     useEffect(() => {
         const fetchStats = async () => {
             try {
-                const { data } = await API.get("/properties?limit=1000&page=1");
-                const properties = data.properties || [];
+                const [propsRes, reviewsRes] = await Promise.all([
+                    API.get("/properties?limit=1000&page=1"),
+                    API.get("/reviews/stats"),
+                ]);
+
+                const properties = propsRes.data.properties || [];
                 const cities = new Set(
                     properties.map((p) => {
                         const parts = p.propertyAddress?.split(",");
                         return parts?.[parts.length - 2]?.trim();
                     }).filter(Boolean)
                 );
+
                 setStats({
-                    properties: data.total || 0,
+                    properties: propsRes.data.total || 0,
                     cities: cities.size || 0,
+                    satisfactionRate: reviewsRes.data.satisfactionRate || 0,
+                    totalReviews: reviewsRes.data.total || 0,
                 });
             } catch (err) { }
         };
@@ -146,6 +157,15 @@ const HomePage = () => {
                     <div style={styles.statNumber}>{stats.cities}</div>
                     <div style={styles.statLabel}>Cities Covered</div>
                 </div>
+                {stats.totalReviews > 0 && (
+                    <>
+                        <div style={styles.statDivider} />
+                        <div style={styles.statItem}>
+                            <div style={styles.statNumber}>{stats.satisfactionRate}%</div>
+                            <div style={styles.statLabel}>Satisfaction Rate</div>
+                        </div>
+                    </>
+                )}
             </div>
 
             {/* Categories */}
