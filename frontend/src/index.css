@@ -33,7 +33,7 @@
 }
 
 body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Times New Roman', Times, serif;
     -webkit-font-smoothing: antialiased;
     color: var(--text);
     background: var(--off-white);
@@ -42,8 +42,20 @@ body {
 
 h1,
 h2,
-h3 {
-    font-family: 'Playfair Display', serif;
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+label,
+input,
+select,
+textarea,
+button,
+a,
+div {
+    font-family: 'Times New Roman', Times, serif !important;
 }
 
 ::-webkit-scrollbar {
