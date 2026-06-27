@@ -81,4 +81,16 @@ const deleteReview = async (req, res) => {
     }
 };
 
-module.exports = { getPropertyReviews, addReview, deleteReview };
+// @route GET /api/reviews/stats
+const getReviewStats = async (req, res) => {
+    try {
+        const total = await Review.countDocuments();
+        const satisfied = await Review.countDocuments({ rating: { $gte: 4 } });
+        const satisfactionRate = total > 0 ? Math.round((satisfied / total) * 100) : 0;
+        res.json({ total, satisfied, satisfactionRate });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+};
+
+module.exports = { getPropertyReviews, addReview, deleteReview, getReviewStats };
