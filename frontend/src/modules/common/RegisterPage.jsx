@@ -227,30 +227,19 @@ const RegisterPage = () => {
                                         type="password" name="password" placeholder="Min 8 chars with uppercase, number, special"
                                         value={formData.password} onChange={handleChange}
                                     />
-                                    {/* Password Strength Indicator */}
+                                    {/* Password Requirements - only show when typing */}
                                     {formData.password && (
                                         <div style={styles.strengthBox}>
                                             {[
-                                                { key: "length", label: "8+ characters" },
-                                                { key: "upper", label: "Uppercase letter" },
-                                                { key: "lower", label: "Lowercase letter" },
-                                                { key: "number", label: "Number" },
-                                                { key: "special", label: "Special character" },
+                                                { key: "length", label: "At least 8 characters" },
+                                                { key: "upper", label: "At least 1 uppercase letter (A-Z)" },
+                                                { key: "lower", label: "At least 1 lowercase letter (a-z)" },
+                                                { key: "number", label: "At least 1 number (0-9)" },
+                                                { key: "special", label: "At least 1 special character (!@#$%^&*)" },
                                             ].map((item) => (
-                                                <div key={item.key} style={styles.strengthItem}>
-                                                    <span style={{
-                                                        ...styles.strengthDot,
-                                                        background: passwordStrength[item.key] ? "#2E7D32" : "#C62828",
-                                                    }}>
-                                                        {passwordStrength[item.key] ? "✓" : "✕"}
-                                                    </span>
-                                                    <span style={{
-                                                        ...styles.strengthLabel,
-                                                        color: passwordStrength[item.key] ? "#2E7D32" : "#C62828",
-                                                    }}>
-                                                        {item.label}
-                                                    </span>
-                                                </div>
+                                                !passwordStrength[item.key] && (
+                                                    <p key={item.key} style={styles.errorMsg}>⚠ {item.label}</p>
+                                                )
                                             ))}
                                         </div>
                                     )}
@@ -420,10 +409,10 @@ const styles = {
     link: { color: "#C9A84C", textDecoration: "none", fontWeight: 600 },
     backLink: { display: "block", textAlign: "center", marginTop: "12px", color: "#8A8A8A", fontSize: "13px", textDecoration: "none" },
     strengthBox: {
-        display: "flex", flexWrap: "wrap", gap: "8px",
-        marginTop: "10px", padding: "12px 14px",
-        background: "#F8F6F2", borderRadius: "8px",
-        border: "1px solid #F0EDE8",
+        marginTop: "8px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "4px",
     },
     strengthItem: { display: "flex", alignItems: "center", gap: "6px", width: "45%" },
     strengthDot: {
