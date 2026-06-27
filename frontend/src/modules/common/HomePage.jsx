@@ -7,6 +7,7 @@ const HomePage = () => {
     const navigate = useNavigate();
     const [searchQuery, setSearchQuery] = useState("");
     const [featuredProperties, setFeaturedProperties] = useState([]);
+    const [stats, setStats] = useState({ properties: 0, cities: 0 });
 
     useEffect(() => {
         const fetchFeatured = async () => {
@@ -18,18 +19,31 @@ const HomePage = () => {
         fetchFeatured();
     }, []);
 
-    const stats = [
-        { number: "500+", label: "Properties Listed" },
-        { number: "200+", label: "Happy Clients" },
-        { number: "50+", label: "Cities Covered" },
-        { number: "98%", label: "Satisfaction Rate" },
-    ];
+    useEffect(() => {
+        const fetchStats = async () => {
+            try {
+                const { data } = await API.get("/properties?limit=1000&page=1");
+                const properties = data.properties || [];
+                const cities = new Set(
+                    properties.map((p) => {
+                        const parts = p.propertyAddress?.split(",");
+                        return parts?.[parts.length - 2]?.trim();
+                    }).filter(Boolean)
+                );
+                setStats({
+                    properties: data.total || 0,
+                    cities: cities.size || 0,
+                });
+            } catch (err) { }
+        };
+        fetchStats();
+    }, []);
 
     const categories = [
-        { icon: "🏠", label: "House", count: "120+ listings" },
-        { icon: "🏢", label: "Apartment", count: "85+ listings" },
-        { icon: "🏖️", label: "Villa", count: "40+ listings" },
-        { icon: "🏪", label: "Commercial", count: "60+ listings" },
+        { icon: "🏠", label: "House", count: "listings available" },
+        { icon: "🏢", label: "Apartment", count: "listings available" },
+        { icon: "🏖️", label: "Villa", count: "listings available" },
+        { icon: "🏪", label: "Commercial", count: "listings available" },
     ];
 
     const features = [
@@ -56,17 +70,13 @@ const HomePage = () => {
     ];
 
     return (
-        <div style={{ fontFamily: "'Inter', sans-serif", background: "#F8F6F2" }}>
+        <div style={{ fontFamily: "'Times New Roman', Times, serif", background: "#F8F6F2" }}>
             <Navbar />
 
             {/* Hero Section */}
             <div style={styles.hero}>
                 <div style={styles.heroOverlay} />
                 <div style={styles.heroContent}>
-                    <div style={styles.heroBadge}>
-                        <span style={styles.heroBadgeDot} />
-                        Real Estate Platform
-                    </div>
                     <h1 style={styles.heroTitle}>
                         Find Your Perfect<br />
                         <span style={styles.heroTitleGold}>Dream Home</span>
@@ -113,29 +123,29 @@ const HomePage = () => {
                     {/* CTA Buttons */}
                     <div style={styles.heroBtns}>
                         <button style={styles.btnHeroGold} onClick={() => navigate("/properties?type=Sale")}>
-                            🏠 Buy
+                            🏠 Buy Property
                         </button>
                         <button style={styles.btnHeroOutline} onClick={() => navigate("/properties?type=Rent")}>
-                            🔑 Rent
+                            🔑 Rent Property
                         </button>
                         <button style={styles.btnHeroOutline} onClick={() => navigate("/properties?type=Lease")}>
-                            📝 Lease
+                            📝 Lease Property
                         </button>
                     </div>
                 </div>
             </div>
 
-            {/* Stats Bar */}
+            {/* Stats Bar — Real Numbers */}
             <div style={styles.statsBar}>
-                {stats.map((stat, i) => (
-                    <React.Fragment key={stat.label}>
-                        <div style={styles.statItem}>
-                            <div style={styles.statNumber}>{stat.number}</div>
-                            <div style={styles.statLabel}>{stat.label}</div>
-                        </div>
-                        {i < stats.length - 1 && <div style={styles.statDivider} />}
-                    </React.Fragment>
-                ))}
+                <div style={styles.statItem}>
+                    <div style={styles.statNumber}>{stats.properties}</div>
+                    <div style={styles.statLabel}>Properties Listed</div>
+                </div>
+                <div style={styles.statDivider} />
+                <div style={styles.statItem}>
+                    <div style={styles.statNumber}>{stats.cities}</div>
+                    <div style={styles.statLabel}>Cities Covered</div>
+                </div>
             </div>
 
             {/* Categories */}
@@ -173,13 +183,13 @@ const HomePage = () => {
 
             {/* Featured Properties */}
             {featuredProperties.length > 0 && (
-                <div style={{ ...styles.section, background: "#F0EDE8" }}>
+                <div style={{ ...styles.section, background: "#F0EDE8", maxWidth: "100%", padding: "80px 40px" }}>
                     <div style={styles.sectionHeader}>
                         <p style={styles.sectionTag}>HANDPICKED</p>
                         <h2 style={styles.sectionTitle}>Featured Properties</h2>
                         <div style={styles.goldDivider} />
                     </div>
-                    <div style={styles.propertyGrid}>
+                    <div style={{ ...styles.propertyGrid, maxWidth: "1200px", margin: "0 auto" }}>
                         {featuredProperties.map((p) => (
                             <div key={p._id} style={styles.propertyCard}>
                                 <div style={styles.propertyImgWrap}>
@@ -245,7 +255,7 @@ const HomePage = () => {
                     <h2 style={styles.ctaTitle}>Ready to Find Your Dream Home?</h2>
                     <div style={styles.goldDivider} />
                     <p style={styles.ctaDesc}>
-                        Join thousands of happy homeowners who found their perfect property through HouseHunt.
+                        Join homeowners who found their perfect property through HouseHunt.
                     </p>
                     <div style={styles.ctaBtns}>
                         <button style={styles.btnCtaGold} onClick={() => navigate("/register")}>
@@ -265,7 +275,8 @@ const HomePage = () => {
                         <div style={styles.logoText}>🏛️ HouseHunt</div>
                         <div style={styles.goldLine} />
                         <p style={styles.footerDesc}>
-                            A trusted platform connecting buyers, sellers and renters across India.                        </p>
+                            A trusted platform connecting buyers, sellers and renters across India.
+                        </p>
                     </div>
                     <div style={styles.footerLinks}>
                         <h4 style={styles.footerHeading}>Quick Links</h4>
@@ -283,7 +294,6 @@ const HomePage = () => {
                 </div>
                 <div style={styles.footerBottom}>
                     <p style={styles.footerCopy}>© 2025 HouseHunt. All rights reserved.</p>
-                    <p style={styles.footerCopy}> Real Estate Platform</p>
                 </div>
             </footer>
         </div>
@@ -307,20 +317,9 @@ const styles = {
         padding: "60px 20px", maxWidth: "800px",
         position: "relative", zIndex: 1,
     },
-    heroBadge: {
-        display: "inline-flex", alignItems: "center", gap: "8px",
-        background: "rgba(201,168,76,0.15)", border: "1px solid rgba(201,168,76,0.4)",
-        color: "#E8C96A", padding: "8px 20px", borderRadius: "100px",
-        fontSize: "13px", fontWeight: 600, letterSpacing: "1px",
-        textTransform: "uppercase", marginBottom: "24px",
-    },
-    heroBadgeDot: {
-        width: "6px", height: "6px", borderRadius: "50%",
-        background: "#C9A84C", display: "inline-block",
-    },
     heroTitle: {
         fontSize: "64px", fontWeight: 700, lineHeight: 1.15,
-        marginBottom: "20px", fontFamily: "'Playfair Display', serif",
+        marginBottom: "20px",
     },
     heroTitleGold: {
         color: "#C9A84C",
@@ -340,20 +339,21 @@ const styles = {
     searchInput: {
         flex: 1, border: "none", outline: "none",
         fontSize: "15px", color: "#2C2C2C", padding: "10px 0",
-        background: "transparent",
+        background: "transparent", fontFamily: "'Times New Roman', Times, serif",
     },
     searchBtn: {
         padding: "12px 28px",
         background: "linear-gradient(135deg, #C9A84C, #E8C96A)",
         color: "#1B3A6B", border: "none", borderRadius: "10px",
         fontWeight: 700, fontSize: "15px", cursor: "pointer",
-        whiteSpace: "nowrap",
+        whiteSpace: "nowrap", fontFamily: "'Times New Roman', Times, serif",
     },
     searchTags: { display: "flex", gap: "8px", padding: "0 8px 8px", flexWrap: "wrap" },
     searchTag: {
         padding: "6px 14px", background: "#F8F6F2", color: "#1B3A6B",
         border: "1px solid #E0D9CC", borderRadius: "100px",
         fontSize: "13px", fontWeight: 500, cursor: "pointer",
+        fontFamily: "'Times New Roman', Times, serif",
     },
     heroBtns: { display: "flex", gap: "16px", justifyContent: "center", flexWrap: "wrap" },
     btnHeroGold: {
@@ -362,11 +362,13 @@ const styles = {
         color: "#1B3A6B", border: "none", borderRadius: "10px",
         fontWeight: 700, fontSize: "16px", cursor: "pointer",
         boxShadow: "0 8px 24px rgba(201,168,76,0.4)",
+        fontFamily: "'Times New Roman', Times, serif",
     },
     btnHeroOutline: {
         padding: "16px 36px", background: "transparent",
         color: "#fff", border: "2px solid rgba(255,255,255,0.5)",
         borderRadius: "10px", fontWeight: 600, fontSize: "16px", cursor: "pointer",
+        fontFamily: "'Times New Roman', Times, serif",
     },
     statsBar: {
         background: "#1B3A6B", padding: "28px 40px",
@@ -375,8 +377,7 @@ const styles = {
     },
     statItem: { textAlign: "center", padding: "8px 48px" },
     statNumber: {
-        fontSize: "32px", fontWeight: 800, color: "#C9A84C",
-        fontFamily: "'Playfair Display', serif",
+        fontSize: "40px", fontWeight: 800, color: "#C9A84C",
     },
     statLabel: { fontSize: "13px", color: "rgba(255,255,255,0.7)", fontWeight: 500, marginTop: "4px" },
     statDivider: { width: "1px", height: "50px", background: "rgba(201,168,76,0.3)" },
@@ -388,7 +389,7 @@ const styles = {
     },
     sectionTitle: {
         fontSize: "38px", fontWeight: 700, color: "#1B3A6B",
-        fontFamily: "'Playfair Display', serif", marginBottom: "12px",
+        marginBottom: "12px",
     },
     goldDivider: {
         width: "60px", height: "3px",
@@ -409,7 +410,7 @@ const styles = {
     categoryIcon: { fontSize: "44px", marginBottom: "16px" },
     categoryLabel: {
         fontSize: "20px", fontWeight: 700, color: "#1B3A6B",
-        fontFamily: "'Playfair Display', serif", marginBottom: "6px",
+        marginBottom: "6px",
     },
     categoryCount: { color: "#C9A84C", fontSize: "13px", fontWeight: 600, marginBottom: "16px" },
     categoryArrow: {
@@ -418,7 +419,7 @@ const styles = {
     },
     propertyGrid: {
         display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
-        gap: "28px", maxWidth: "1200px", margin: "0 auto",
+        gap: "28px",
     },
     propertyCard: {
         background: "#fff", borderRadius: "16px",
@@ -448,12 +449,14 @@ const styles = {
         background: "linear-gradient(135deg, #1B3A6B, #2D5AA0)",
         color: "#fff", border: "none", borderRadius: "8px",
         fontWeight: 600, fontSize: "14px", cursor: "pointer",
+        fontFamily: "'Times New Roman', Times, serif",
     },
     btnViewAll: {
         padding: "14px 36px",
         background: "transparent", color: "#1B3A6B",
         border: "2px solid #1B3A6B", borderRadius: "10px",
         fontWeight: 700, fontSize: "15px", cursor: "pointer",
+        fontFamily: "'Times New Roman', Times, serif",
     },
     featuresGrid: {
         display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
@@ -473,7 +476,7 @@ const styles = {
     featureIcon: { color: "#C9A84C", fontSize: "20px", fontWeight: 700 },
     featureTitle: {
         fontSize: "18px", fontWeight: 700, color: "#1B3A6B",
-        marginBottom: "12px", fontFamily: "'Playfair Display', serif",
+        marginBottom: "12px",
     },
     featureDesc: { color: "#6B6B6B", fontSize: "14px", lineHeight: 1.7 },
     ctaSection: {
@@ -487,7 +490,7 @@ const styles = {
     },
     ctaTitle: {
         fontSize: "42px", fontWeight: 700, color: "#fff",
-        fontFamily: "'Playfair Display', serif", marginBottom: "16px",
+        marginBottom: "16px",
     },
     ctaDesc: {
         color: "rgba(255,255,255,0.75)", fontSize: "16px",
@@ -500,11 +503,13 @@ const styles = {
         color: "#1B3A6B", border: "none", borderRadius: "10px",
         fontWeight: 700, fontSize: "16px", cursor: "pointer",
         boxShadow: "0 8px 24px rgba(201,168,76,0.3)",
+        fontFamily: "'Times New Roman', Times, serif",
     },
     btnCtaOutline: {
         padding: "16px 36px", background: "transparent",
         color: "#fff", border: "2px solid rgba(255,255,255,0.4)",
         borderRadius: "10px", fontWeight: 600, fontSize: "16px", cursor: "pointer",
+        fontFamily: "'Times New Roman', Times, serif",
     },
     footer: { background: "#0F2240" },
     footerTop: {
@@ -514,7 +519,7 @@ const styles = {
     footerBrand: {},
     logoText: {
         fontSize: "22px", fontWeight: 700, color: "#fff",
-        fontFamily: "'Playfair Display', serif", marginBottom: "12px",
+        marginBottom: "12px",
     },
     goldLine: {
         width: "40px", height: "2px",
@@ -531,7 +536,7 @@ const styles = {
     footerBottom: {
         borderTop: "1px solid rgba(255,255,255,0.1)",
         padding: "20px 80px",
-        display: "flex", justifyContent: "space-between",
+        display: "flex", justifyContent: "center",
         maxWidth: "1200px", margin: "0 auto",
     },
     footerCopy: { color: "rgba(255,255,255,0.4)", fontSize: "13px" },
