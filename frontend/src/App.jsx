@@ -27,7 +27,14 @@ import AdminDashboard from "./modules/admin/AdminDashboard";
 import AdminUsers from "./modules/admin/AdminUsers";
 import AdminProperties from "./modules/admin/AdminProperties";
 import AdminBookings from "./modules/admin/AdminBookings";
+import { useAuth } from "./context/AuthContext";
+import { Navigate } from "react-router-dom";
 
+const DashboardRouter = () => {
+  const { userInfo } = useAuth();
+  if (userInfo?.role === "admin") return <Navigate to="/admin" replace />;
+  return <UserDashboard />;
+};
 function App() {
   return (
     <AuthProvider>
@@ -42,7 +49,11 @@ function App() {
           <Route path="/properties/:id" element={<PropertyDetailPage />} />
 
           {/* User Protected Routes */}
-          <Route path="/dashboard" element={<ProtectedRoute><UserDashboard /></ProtectedRoute>} />
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <DashboardRouter />
+            </ProtectedRoute>
+          } />
           <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
           <Route path="/my-bookings" element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
           <Route path="/my-properties" element={<ProtectedRoute><MyProperties /></ProtectedRoute>} />
