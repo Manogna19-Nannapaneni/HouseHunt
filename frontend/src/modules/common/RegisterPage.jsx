@@ -188,63 +188,56 @@ const RegisterPage = () => {
                                     <label style={styles.label}>FULL NAME <span style={styles.req}>*</span></label>
                                     <input
                                         style={{ ...styles.input, borderColor: errors.name ? "#C62828" : "#E8E4DD" }}
-                                        type="text" name="name" placeholder="John Doe"
+                                        type="text" name="name"
                                         value={formData.name} onChange={handleChange}
                                     />
                                     {errors.name && <p style={styles.errorMsg}>⚠ {errors.name}</p>}
                                 </div>
+
                                 <div style={styles.field}>
                                     <label style={styles.label}>EMAIL ADDRESS <span style={styles.req}>*</span></label>
                                     <input
                                         style={{ ...styles.input, borderColor: errors.email ? "#C62828" : "#E8E4DD" }}
-                                        type="email" name="email" placeholder="you@example.com"
+                                        type="email" name="email"
                                         value={formData.email} onChange={handleChange}
                                     />
                                     {errors.email && <p style={styles.errorMsg}>⚠ {errors.email}</p>}
                                 </div>
+
                                 <div style={styles.field}>
                                     <label style={styles.label}>PASSWORD <span style={styles.req}>*</span></label>
                                     <input
                                         style={{ ...styles.input, borderColor: errors.password ? "#C62828" : "#E8E4DD" }}
-                                        type="password" name="password" placeholder="Minimum 6 characters"
+                                        type="password" name="password"
                                         value={formData.password} onChange={handleChange}
                                     />
-                                    {errors.password && <p style={styles.errorMsg}>⚠ {errors.password}</p>}
-                                </div>
-                                <div style={styles.field}>
-                                    <label style={styles.label}>CONFIRM PASSWORD <span style={styles.req}>*</span></label>
-                                    <input
-                                        style={{ ...styles.input, borderColor: errors.confirmPassword ? "#C62828" : "#E8E4DD" }}
-                                        type="password" name="confirmPassword" placeholder="Re-enter your password"
-                                        value={formData.confirmPassword} onChange={handleChange}
-                                    />
-                                    {errors.confirmPassword && <p style={styles.errorMsg}>⚠ {errors.confirmPassword}</p>}
-                                </div>
-                                <div style={styles.field}>
-                                    <label style={styles.label}>PASSWORD <span style={styles.req}>*</span></label>
-                                    <input
-                                        style={{ ...styles.input, borderColor: errors.password ? "#C62828" : "#E8E4DD" }}
-                                        type="password" name="password" placeholder="Min 8 chars with uppercase, number, special"
-                                        value={formData.password} onChange={handleChange}
-                                    />
-                                    {/* Password Requirements - only show when typing */}
+                                    {/* Show password requirements only when not meeting criteria */}
                                     {formData.password && (
-                                        <div style={styles.strengthBox}>
-                                            {[
-                                                { key: "length", label: "At least 8 characters" },
-                                                { key: "upper", label: "At least 1 uppercase letter (A-Z)" },
-                                                { key: "lower", label: "At least 1 lowercase letter (a-z)" },
-                                                { key: "number", label: "At least 1 number (0-9)" },
-                                                { key: "special", label: "At least 1 special character (!@#$%^&*)" },
-                                            ].map((item) => (
-                                                !passwordStrength[item.key] && (
-                                                    <p key={item.key} style={styles.errorMsg}>⚠ {item.label}</p>
-                                                )
-                                            ))}
+                                        <div style={{ marginTop: "8px", display: "flex", flexDirection: "column", gap: "4px" }}>
+                                            {!passwordStrength.length && <p style={styles.errorMsg}>⚠ Password must be at least 8 characters</p>}
+                                            {!passwordStrength.upper && <p style={styles.errorMsg}>⚠ Password must contain at least 1 uppercase letter (A-Z)</p>}
+                                            {!passwordStrength.lower && <p style={styles.errorMsg}>⚠ Password must contain at least 1 lowercase letter (a-z)</p>}
+                                            {!passwordStrength.number && <p style={styles.errorMsg}>⚠ Password must contain at least 1 number (0-9)</p>}
+                                            {!passwordStrength.special && <p style={styles.errorMsg}>⚠ Password must contain at least 1 special character (!@#$%^&*)</p>}
                                         </div>
                                     )}
                                     {errors.password && <p style={styles.errorMsg}>⚠ {errors.password}</p>}
                                 </div>
+
+                                <div style={styles.field}>
+                                    <label style={styles.label}>CONFIRM PASSWORD <span style={styles.req}>*</span></label>
+                                    <input
+                                        style={{ ...styles.input, borderColor: errors.confirmPassword ? "#C62828" : "#E8E4DD" }}
+                                        type="password" name="confirmPassword"
+                                        value={formData.confirmPassword} onChange={handleChange}
+                                    />
+                                    {errors.confirmPassword && <p style={styles.errorMsg}>⚠ {errors.confirmPassword}</p>}
+                                    {/* Live confirm password mismatch check */}
+                                    {formData.confirmPassword && formData.password !== formData.confirmPassword && !errors.confirmPassword && (
+                                        <p style={styles.errorMsg}>⚠ Confirm password does not match the password</p>
+                                    )}
+                                </div>
+
                                 <button style={styles.btnSubmit} type="submit">
                                     Continue →
                                 </button>
